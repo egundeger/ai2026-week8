@@ -1023,34 +1023,44 @@ input.txt{border:1px solid var(--line); border-radius:7px; padding:.42rem .6rem;
     <div class="t">
       <span class="sec-time">45–56 &middot; 11 dakika</span>
       <h1>Sınırı kim koyuyor, kimin için?</h1>
-      <p class="lead">Oyun 1'de sınırı bir düzenleyici koyuyordu. Biyoloji filtresinde sınırı şirketin kendisi koyuyor ve kapıyı kime açacağına da kendisi karar veriyor.</p>
+      <p class="lead">Oyun 1'de sınırı bir düzenleyici koyuyordu. Biyoloji filtresinde sınırı şirketin kendisi koyuyor ve kapıyı kime açacağına da kendisi karar veriyor. Üstelik bu kapı herkese aynı uzaklıkta değil.</p>
     </div>
   </div>
 
   <h2 class="h">Ne oldu? (2026)</h2>
   <ol class="tline">
     <li class="key"><span class="y">Haziran</span><div class="e"><b>Fable 5 çıktı: biyoloji soruları neredeyse tamamen engelli.</b><p>Anthropic: «Bilerek böyle çıkardık; yanlış kullanımın bedeli felaket olabilir.» Engellenen soru daha zayıf modele gidiyor.</p></div></li>
+    <li class="key"><span class="y">12–30 Haziran</span><div class="e"><b>ABD, yabancı uyrukluların bu modellere erişimini yasakladı.</b><p>Ticaret Bakanlığı'nın emri, nerede yaşarlarsa yaşasınlar bütün yabancı uyrukluları kapsıyordu. Anthropic uyruğu anlık doğrulayamadığı için modelleri herkese kapattı. Yasak 30 Haziran'da kaldırıldı; bakanlık gerekirse yeniden getirme hakkını saklı tuttu.</p></div></li>
     <li><span class="y">7 Ağustos</span><div class="e"><b>Filtre yeniden eğitildi: biyolojide geri düşme yaklaşık %85 azaldı.</b><p>Lise ve sağlık soruları artık geçiyor. Viroloji, toksikoloji ve molekül tasarımı hâlâ engelli: «profesyonel biyoloji araştırması için henüz kullanılamaz.»</p></div></li>
-    <li class="win"><span class="y">17 Eylül</span><div class="e"><b>Yaşam Bilimleri Doğrulama Programı.</b><p>Doğrulanmış kurumlara ayrı kapı. «Yüksek risk» kademesi biyoloji engellerini tamamen kaldırıyor; proje bazlı, 6 ayda bir yenileniyor.</p></div></li>
+    <li class="win"><span class="y">17 Eylül</span><div class="e"><b>Yaşam Bilimleri Doğrulama Programı.</b><p>Doğrulanmış kurumlara ayrı kapı; «yüksek risk» kademesi biyoloji engellerini tamamen kaldırıyor. Ama program <b>başlangıçta yalnızca ekipler ve kurumlar için</b>. Bireysel Pro ve Max kullanıcılarına «zamanla» açılacak.</p></div></li>
     <li><span class="y">24 Eylül</span><div class="e"><b>İki araştırmacının blog yazısı: «Öncü modeller sıradan biyoloji sorularını reddediyor.»</b><p>Opus 5.5 rutin bir laboratuvar sorusunu reddetti; açık ağırlıklı modeller (Kimi, DeepSeek) cevapladı, biri kuruş maliyetle.</p></div></li>
     <li class="key"><span class="y">Ekim</span><div class="e"><b>Anthropic'in kendi ajanları yeni bir enzim sistemi buldu (Hafta 9).</b><p>Şirketin içinde, Mythos 5 ile, biyolojide keşif yapılıyor.</p></div></li>
     <li><span class="y">9 Kasım</span><div class="e"><b>Fable 5.2: biyolojide yaklaşık %40 daha az engel.</b><p>Fable ile aynı model olan Mythos 5.2 (filtreleri gevşek sürüm) yalnızca doğrulanmış kurumlara.</p></div></li>
   </ol>
 
+  <h2 class="h">Kim neye erişiyor? Erişim merdiveni</h2>
+  <div class="ladder anim">
+    <div class="rung" style="--d:.0s"><span class="v">1</span><div class="bx"><b>Modeli yapan şirket</b><span>Filtresiz iç modeller. Kendi laboratuvarı, kendi ajanları, kendi keşifleri. Dışarıdan kimse denetlemiyor.</span></div></div>
+    <div class="rung" style="--d:.25s; --ind:1rem"><span class="v">2</span><div class="bx"><b>Programa kabul edilen kurum</b><span>Mythos ya da gevşetilmiş filtre. Kabul kararını şirket veriyor.</span></div></div>
+    <div class="rung" style="--d:.5s; --ind:2rem"><span class="v">3</span><div class="bx"><b>Kurumsal aboneliği olan üniversite</b><span>Filtreli model; programa başvurabilir. Çoğu üniversite bu aboneliği almıyor.</span></div></div>
+    <div class="rung q" style="--d:.75s; --ind:3rem"><span class="v">4</span><div class="bx"><b>Ayda 20 dolar ödeyen bireysel araştırmacı</b><span>Filtreli model; programa bugün başvuramıyor. Haziran'da iki hafta boyunca uyruğu yüzünden hiç erişemedi.</span></div></div>
+  </div>
+
   <div class="stance frag">
     <span class="lab">Eğitmenin duruşu &middot; Bu bir görüştür, kanıt değil</span>
-    <p>Anthropic de, diğer büyük laboratuvarlar da «dünyanın en büyük sorunlarıyla ilgileniyoruz» diyor. Ama Opus 5.5 ve Fable modelleri lise düzeyindeki biyoloji sorularını bile filtreye takabiliyor.</p>
-    <p>Modeli elinde tutanlar her şeyi yapabiliyor: kendi laboratuvarlarında, kendi iç modelleriyle biyolojide keşif yapıyorlar. Dışarıdaki araştırmacılara, bilim insanlarına ise filtreli bir sürüm veriyorlar. Bu bana <b>ikiyüzlülük</b> gibi geliyor; ya da «<b>önce kaymağını biz yiyelim</b>» demek gibi.</p>
+    <p>İtirazım tek bir şirkete değil, bütün büyük laboratuvarların ortak tutumuna. Hepsi «dünyanın en büyük sorunlarıyla ilgileniyoruz» diyor. Ben Türkiye'de çalışan bir bilim insanıyım. Bu şirketlerde ya da onlara yakın kurumlarda çalışmıyorum. Üniversitem kurumsal abonelik almıyor; en fazla ayda 20 dolar verip bireysel sürümü kullanabiliyorum. O sürüm de biyoloji sorularımı filtreye takıp beni daha zayıf modele düşürüyor.</p>
+    <p>Şirketin «riskli olabilir» demesini anlıyorum. Ama aynı şirket bu riski kendi içinde, kimseye doğrulatmadan, kendine güvenerek yönetiyor. «Ben kendime güvenirim, başkasına güvenmem» demek, keşfin ve kazancın önce kapıyı tutana gitmesi demek. Bu bana «<b>önce kaymağını biz yiyelim</b>» gibi geliyor. Devletin bu kapıyı tutmasını da istemem; Haziran'da gördük, devlet kapısı uyruğa göre kapanıyor.</p>
+    <p>Benim önerim daha eşitleyici bir yol: Araştırmacılar zaten kurum adresleri (edu.tr), ORCID kayıtları ve yayınlarıyla tanınabilir durumda. Kurum onayı ve sonradan izleme eklenerek gelişmekte olan ülkelerdeki araştırmacılar da tek tek doğrulanabilir. Kendini etik olarak konumlandıran bir şirketten bunu beklemek, onu kendi koyduğu ölçüyle yargılamaktır.</p>
     <p class="sig">Dr. Ersin Gündeğer. Bu kartı eleştirmeniz, ona karşı çıkmanız serbest ve notunuzu etkilemez.</p>
   </div>
 
   <div class="counter frag">
     <span class="lab">Karşı görüş &middot; Şirketin ve savunucularının argümanları</span>
     <ul>
-      <li><b>Çift kullanım gerçek:</b> Bazı tedaviler zararlı maddeyi üretmeyi gerektiriyor (canlı aşılar, yılan zehrinden geliştirilen tansiyon ilacı captopril). İyi niyetli ile kötü niyetli soruyu ayırmak zor; kötü niyetli kişi kendini araştırmacı gibi gösterir.</li>
-      <li><b>Model gerçekten güçlü:</b> Anthropic'in kendi testlerine göre Fable 5, kötü niyetli birine başka hiçbir yerde bulamayacağı bir katkı sağlayabilir. Devlet raporları en az birkaç devletin biyolojik silah programı yürüttüğünü söylüyor.</li>
-      <li><b>Düzeltiyorlar:</b> %85 ve %40'lık iyileştirmeler, doğrulama programı, nadir hastalık projelerine istisna. Filtre geniş başladı çünkü alternatif, modeli aylarca hiç çıkarmamaktı.</li>
-      <li><b>Veri ayrımı:</b> Doğrulama programındaki kullanım verisi, şirketin kendi yaşam bilimleri ekiplerine kapalı ve model eğitiminde kullanılmıyor (şirketin beyanı).</li>
+      <li><b>Çift kullanım gerçek:</b> Bazı tedaviler zararlı maddeyi üretmeyi gerektiriyor (canlı aşılar, yılan zehrinden geliştirilen tansiyon ilacı captopril). Anthropic'in kendi testlerine göre model, kötü niyetli birine başka yerde bulamayacağı bir katkı sağlayabilir.</li>
+      <li><b>Bireyi doğrulamak zor:</b> Bir e-posta adresi kimlik kanıtı değildir; hesaplar ele geçirilebilir, kötü niyetli biri kendini araştırmacı gibi gösterebilir. Kurumu doğrulamak, binlerce bireyi tek tek doğrulamaktan daha kolay ve daha güvenli.</li>
+      <li><b>Kapı açılıyor:</b> %85 ve %40'lık iyileştirmeler var; şirket programı bireysel planlara genişletme sözü verdi. Uyruk yasağını şirket değil ABD hükümeti koydu.</li>
+      <li><b>Veri ayrımı:</b> Doğrulama programındaki kullanım verisi şirketin kendi yaşam bilimleri ekiplerine kapalı ve model eğitiminde kullanılmıyor (şirketin beyanı).</li>
     </ul>
   </div>
 
@@ -1058,28 +1068,40 @@ input.txt{border:1px solid var(--line); border-radius:7px; padding:.42rem .6rem;
   <div class="voices frag">
     <div class="voice"><b>Araştırmacılar: «Güvenilmez asistan»</b>Bede Constantinides ve Joshua Quick (Eylül 2026): Anthropic'in genel modelleri aşırı hassas korumalar yüzünden birçok araştırmacı için güvenilmez; açık modeller aynı soruları cevaplıyor.<span class="src">bede.im</span></div>
     <div class="voice"><b>Klinisyen-araştırmacı: «Fazla boğucu»</b>UCSF'den Stephen Francis: herpes virüsü ve beyin tümörüyle ilgili istemleri reddedildi; korumaları boğucu buluyor.<span class="src">The Scientist</span></div>
-    <div class="voice"><b>Güvenlik topluluğu: «Ayrıcalık olarak yetenek»</b>Cloud Security Alliance (Ekim 2026): öncü yetenekler giderek kimliğe bağlı, kademeli erişimle ve laboratuvarın kontrolünde dağıtılıyor. Eğilim Şubat 2026'da OpenAI'ın siber güvenlik için «güvenilir erişim» programıyla başladı.<span class="src">CSA araştırma notu</span></div>
-    <div class="voice"><b>Akademi: «Araştırma tekelleşiyor»</b>Vincent van der Meulen: özel erişim laboratuvar çalışanlarına haksız bir araştırma avantajı veriyor.<span class="src">hn.today</span></div>
-    <div class="voice"><b>Siyaset: «Korkuya dayalı düzenleme stratejisi»</b>David Sacks (ABD Başkanı'nın yapay zekâ danışmanı) Anthropic'i korkuyu kullanarak kuralları kendi lehine yazdırmakla suçladı. Anthropic ise kuralların yalnızca öncü geliştiricileri hedeflediğini ve California'nın SB 53 yasasını desteklediğini söylüyor.<span class="src">ikincil kaynak</span></div>
+    <div class="voice"><b>Küresel Güney: «Erişim uçurumu»</b>2026 tarihli bir makale: sınır modellere ve hesaplama gücüne erişim çoğunlukla Kuzey'deki birkaç şirkette ve seçkin kurumda toplanıyor; daha az kaynaklı üniversitelerdeki araştırmacılar kısıtlı ve her an geri alınabilecek sürümlere bağımlı.<span class="src">arXiv 2601.05574</span></div>
+    <div class="voice"><b>Güvenlik topluluğu: «Ayrıcalık olarak yetenek»</b>Cloud Security Alliance (Ekim 2026): öncü yetenekler giderek kimliğe bağlı, kademeli erişimle ve laboratuvarın kontrolünde dağıtılıyor.<span class="src">CSA araştırma notu</span></div>
+    <div class="voice"><b>Bir öneri: «Bilim insanını kurumu tanısın»</b>«Know Your Scientist» makalesi: araştırmacı modele doğrudan değil, kendi kurumu üzerinden başvursun; kurum kimliği ve amacı doğrulasın, kullanım sonradan izlensin. Eğitmenin edu.tr önerisine çok yakın.<span class="src">arXiv 2602.06172</span></div>
     <div class="voice"><b>Güvenlik tarafı: «Tehdit gerçek»</b>Anthropic, ABD istihbarat topluluğunun 2026 tehdit değerlendirmesini aktarıyor: sentetik biyoloji ve gen düzenlemedeki ilerlemeler yeni biyolojik tehditlere yol açabilir; birkaç devletin muhtemelen aktif biyolojik ve kimyasal silah programı var.<span class="src">Anthropic, 7 Ağustos 2026</span></div>
-    <div class="voice"><b>Kaplan'ın kendi cümlesi</b>Sayıları çarpıtmak en kolay, yalnızca şirket içinde kullanılan modellerde; dışarıdan kimse testi tekrarlayamaz. En önemli modeller de onlar. (Perde II)<span class="src">Anthropic, 4 Aralık</span></div>
   </div>
 
   <div class="bench frag">
     <h3>Oylama: Hangisine en yakınsınız?</h3>
     <p class="hint">Gözler kapalı, el kaldırarak oylayın; kimse kimin ne dediğini görmesin. Sonra isteyen gerekçesini söylesin. Karşı görüşü savunmak bu derste özellikle değerli.</p>
-    <div class="vote" id="v-durus" data-opts="Duruşa katılıyorum|Filtre gerekli ama kapıyı şirket tutmamalı|Şirket haklı: önce güvenlik|Kararsızım / bilgim yetmiyor"></div>
+    <div class="vote" id="v-durus" data-opts="Duruşa katılıyorum|Doğrulama gerekli ama bireylere ve her ülkeye açık olmalı|Şirket haklı: önce güvenlik|Kararsızım / bilgim yetmiyor"></div>
     <button class="btn small" data-resetcount="v-durus">Sıfırla</button>
   </div>
   <div class="timer" data-sec="420" data-label="Tartışma"></div>
 
   <h2 class="h">Tartışma soruları</h2>
   <ol class="clean">
-    <li>Oyun 1'de kuralı koyan (düzenleyici) ile kurala uyan (laboratuvar) ayrıydı. Filtrede ikisi de <b>aynı şirket</b>. Bu bir sorun mu? Dışarıdan biri bu filtreyi nasıl denetleyebilir?</li>
-    <li>«Kime açılsın» listesini kim yazmalı: şirket mi, devlet mi, bağımsız bir bilim kurulu mu, üniversiteler mi?</li>
+    <li>Oyun 1'de kuralı koyan (düzenleyici) ile kurala uyan (laboratuvar) ayrıydı. Filtrede ikisi de <b>aynı şirket</b>. Bu bir sorun mu?</li>
+    <li>Türkiye'deki bir araştırmacı için kapıyı kim tutmalı: şirket mi, ABD hükümeti mi, kendi üniversitesi mi, uluslararası bir bilim kurulu mu?</li>
+    <li>Bir araştırmacıyı doğrulamak için edu.tr adresi yeter mi? Yetmezse ne eklenmeli: ORCID, yayınlar, kurum onayı, izleme?</li>
     <li>Açık modeller aynı soruyu kuruşlarla cevaplıyorsa filtre kimi durduruyor? Bu argüman şirketin lehine mi aleyhine mi?</li>
     <li>Kaplan denetçilerin iç modellere erişmesi gerektiğini söylüyor. Aynı ilke bilim insanları için de geçerli olmalı mı?</li>
   </ol>
+
+  <div class="zoom">
+    <span class="lab">Bir öğrenci sorusu</span>
+    <h4>«Her şeyi Mythos yapacaksa biz Türkiye'de neden bilim yapıyoruz?»</h4>
+    <ul>
+      <li><b>Model de kaçırıyor.</b> Anthropic'in enzim keşfinde ilk koşuda bulunan yapı, kampanya 10 kez tekrar koşulduğunda her seferinde gözden kaçtı; ajanlar ilgili DNA bölgesini okumamıştı. Bakılmayan yere bakan insan hâlâ fark yaratıyor.</li>
+      <li><b>Bilim yalnızca yapay zekâ değil.</b> Moleküler modellemede kuantum mekaniği, moleküler dinamik ve yarı deneysel yöntemler gelişmeye devam ediyor. Yapay zekâ bunları araç olarak kullanıyor; geliştiren ve doğrulayan yine bilim insanı.</li>
+      <li><b>Model önerir, deney karar verir.</b> Her öneri laboratuvarda sınanmak zorunda. Yapay zekâ ilaç şirketleri var diye ilaç araştırması bitmedi.</li>
+      <li><b>Yerel sorular boşlukta.</b> Modeller çoğunlukla Kuzey'in yayımladıklarından öğreniyor. Endemik hastalıklar, Anadolu florasından doğal ürünler, bu toplumun genetiği gibi sorular orada az.</li>
+      <li><b>Asıl tehlike başka.</b> Yapay zekânın her şeyi yapması değil, erişimi olanın daha da öne geçmesi. Bu sorunun kendisi erişim eşitsizliğinden doğuyor.</li>
+    </ul>
+  </div>
 
   <div class="grid2">
     <div class="zoom">
@@ -1095,11 +1117,14 @@ input.txt{border:1px solid var(--line); border-radius:7px; padding:.42rem .6rem;
   </div>
 
   <div class="say">
-    <p>Benim duruşumu duydunuz, karşı görüşü de. Ben yine de bir şeyin altını çizeyim: Kaplan'ın kendi yazısında bile «en önemli modeller, dışarıdan en az görülenler» diyor. Hız sınırı tartışmasının da, filtre tartışmasının da kalbi bu.</p>
+    <p>Benim itirazım bir şirketin niyetine değil, bir yapıya. Niyetlerini bilemem. Ama bu yapıda kapıyı tutan, keşfi de ilk yapan oluyor; kapıdan en uzakta duran da bizim gibi ülkelerin araştırmacıları.</p>
+    <p>Kaplan bile kendi yazısında «en önemli modeller, dışarıdan en az görülenler» diyor. Hız sınırı tartışmasının da, filtre tartışmasının da kalbi bu.</p>
   </div>
   <div class="note">
-    <p>Dengeyi koruyun: Duruş kartını okuduktan hemen sonra karşı görüş kartını okuyun. Öğrenci itiraz ederse bunu ödüllendirin. «Kararsızım» köşesine gidenlere «hangi bilgi fikrinizi değiştirirdi?» diye sorun; bu, dersin eleştirel düşünme hedefiyle doğrudan bağlantılı.</p>
-    <p>Sacks alıntısı Ekim 2025 tarihli bir paylaşımdan; güncel tartışmada yeniden dolaşıma girdi. Birincil kaynak değil, ikincil kaynaktan aktarılıyor; böyle söyleyin.</p>
+    <p>Dengeyi koruyun: Duruş kartını okuduktan hemen sonra karşı görüş kartını okuyun. Öğrenci itiraz ederse bunu ödüllendirin. «Kararsızım» diyenlere «hangi bilgi fikrinizi değiştirirdi?» diye sorun.</p>
+    <p>Duruş kartının en güçlü yanı niyet değil yapı iddiası; «ikiyüzlülük» kelimesini kullanırsanız «şirket herkese eşit erişim sözü vermedi ki» itirazı gelir. Cevap: «Söz konusu olan çelişki değil, hesap verebilirlik asimetrisi: riski bize göre ölçüyorlar, kendilerine göre ölçtürmüyorlar.»</p>
+    <p>Olası itiraz: «Nükleer silahlarda da devletler kendileri tutup başkalarına yasaklıyor.» Cevap için: o düzeni meşru kılmaya çalışan şey antlaşma, uluslararası denetim ve karşılıklı yükümlülüktü; yine de bazı ülkeler ona «nükleer apartheid» dedi. Yapay zekâda bunların hiçbiri yok.</p>
+    <p>Kendi deneyiminizden filtreye takılan somut bir soru varsa burada anlatın; sınıfta en güçlü kanıt o olur. Hassas bir alana yakınsa ayrıntısını değil özetini verin.</p>
   </div>
 </section>
 
@@ -1191,8 +1216,16 @@ input.txt{border:1px solid var(--line); border-radius:7px; padding:.42rem .6rem;
       <li>The Scientist, «Early verdicts on Claude Science: faster workflows, but gaps remain». <a href="https://www.the-scientist.com/early-verdicts-on-claude-science-faster-workflows-but-gaps-remain-74745" target="_blank" rel="noopener">the-scientist.com</a></li>
       <li>Cloud Security Alliance, «Gated Exploitation: Frontier Cyber Capability as a Lab-Controlled Privilege», 30 Ekim 2026. <a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-gated-frontier-cyber-capability-20261030-c/" target="_blank" rel="noopener">labs.cloudsecurityalliance.org</a></li>
       <li>«Research is being monopolized by AI labs» (Vincent van der Meulen). <a href="https://hn.today/s/research-is-being-monopolized-by-ai-labs" target="_blank" rel="noopener">hn.today</a> (İkincil)</li>
-      <li>«Sacks vs. Amodei: the fight over Anthropic's proposed AI safety rules». <a href="https://aroundprague.cz/en/news/us/sacks-vs-amodei-the-fight-over-anthropic-s-proposed-ai-safety-rules" target="_blank" rel="noopener">aroundprague.cz</a> (İkincil)</li>
       <li>Anthropic, Claude ajanlarının yeni bir enzim sistemi bulması üzerine araştırma yazısı, Ekim 2026 (Hafta 9). <a href="https://www.anthropic.com/research/claude-discovers-novel-enzyme-system" target="_blank" rel="noopener">anthropic.com/research/claude-discovers-novel-enzyme-system</a></li>
+    </ol>
+    <h3>Küresel erişim</h3>
+    <ol start="13">
+      <li>ABD'nin 12–30 Haziran 2026 ihracat kısıtı: CNBC, <a href="https://www.cnbc.com/2026/06/30/anthropic-says-trump-admin-has-lifted-export-controls-on-claude-fable-5-and-mythos-5.html" target="_blank" rel="noopener">«Anthropic says Trump admin has lifted export controls on Claude Fable 5 and Mythos 5»</a>; Forbes, <a href="https://www.forbes.com/sites/anishasircar/2026/06/16/anthropic-disabled-fable-5-and-mythos-5-after-a-us-export-control-order-heres-what-happened/" target="_blank" rel="noopener">16 Haziran 2026</a>; CSIS, <a href="https://www.csis.org/analysis/department-commerce-restricted-access-anthropics-latest-models-what-comes-next" target="_blank" rel="noopener">analiz</a>. (İkincil)</li>
+      <li>«Research Integrity and Academic Authority in the Age of Artificial Intelligence», 2026. <a href="https://arxiv.org/pdf/2601.05574" target="_blank" rel="noopener">arXiv 2601.05574</a></li>
+      <li>«Know Your Scientist: KYC as Biosecurity Infrastructure», 2026. <a href="https://arxiv.org/html/2602.06172" target="_blank" rel="noopener">arXiv 2602.06172</a></li>
+      <li>NTI, «A framework for managed access to biological AI tools». <a href="https://www.nti.org/analysis/articles/a-framework-for-managed-access-to-biological-ai-tools/" target="_blank" rel="noopener">nti.org</a></li>
+      <li>International AI Safety Report 2026. <a href="https://arxiv.org/pdf/2602.21012" target="_blank" rel="noopener">arXiv 2602.21012</a></li>
+      <li>Enzim keşfi ön baskısı (10 tekrar koşusunda kaçırılan yapı): «Autonomous AI agents discover reverse transcriptases with tandem repeat arrays». <a href="https://www.biorxiv.org/content/10.64898/2026.10.05.755809v1" target="_blank" rel="noopener">bioRxiv</a></li>
     </ol>
     <h3>Açık kart</h3>
     <p>Bu sayfa ve oyunlar Claude (Anthropic) yardımıyla hazırlandı; yani bu derste eleştirdiğimiz şirketlerden birinin ürünüyle. Oyunlardaki sayılar (jetonlar, risk puanları, filtre puanları) öğretim amaçlı uydurmadır; gerçek verinin yerine geçmez. Gerçek veriler yalnızca Perde I ve II'deki tablolarda ve çubuklarda, kaynağıyla birlikte verildi.</p>
