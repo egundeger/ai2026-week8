@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UEC248 Hafta 11: Hız Sınırı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,600&display=swap" rel="stylesheet">
+<style>
+/* Hafta 2–10 ile aynı tasarım dili: grafit + yosun + kiremit. Mavi yok.
+   Bu hafta ek olarak: iki öğretici oyun (Hız Sınırı, Filtre), sonraki kelime oyunu, duruş kartları. */
+:root{
+  --scale:1;
+  --paper:#efefec; --surface:#ffffff; --surface-2:#f7f7f3;
+  --ink:#1c1c19; --muted:#64635c; --line:#dbdad2; --heading:#242420;
+  --bar:#24241f; --on-bar:#f2f2ee; --bar-line:#8cc0a0;
+  --accent:#3c6b50; --accent-2:#2f5a42; --accent-soft:#e4ede7;
+  --clay:#99462a; --clay-soft:#f6e7df;
+  --ochre:#8a6a1f; --ochre-soft:#f3ecd9;
+  --code-bg:#1e1e1a; --code-ink:#e8e8e0; --code-cap:#a8a89c;
+  --display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --body:"Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#161613; --surface:#1e1e1a; --surface-2:#25251f;
+    --ink:#eaeae2; --muted:#9c9b92; --line:#353530; --heading:#f0f0e8;
+    --bar:#0f0f0d; --on-bar:#efefe8; --bar-line:#7fb394;
+    --accent:#7fb394; --accent-2:#96c7a8; --accent-soft:#1e2e24;
+    --clay:#d98e6c; --clay-soft:#33221a;
+    --ochre:#d2b062; --ochre-soft:#2e2715;
+    --code-bg:#0e0e0c; --code-ink:#e6e6de; --code-cap:#9a9a90;
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:calc(100% * var(--scale)); height:100%}
+body{margin:0; min-height:100%; background:var(--paper); color:var(--ink);
+  font-family:var(--body); line-height:1.65; -webkit-font-smoothing:antialiased}
+a{color:var(--accent)} a:hover{color:var(--accent-2)}
+button,input,select,textarea{font:inherit; color:inherit}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px; border-radius:4px}
+code{font-family:var(--mono); font-size:.88em; background:var(--surface-2); border:1px solid var(--line); border-radius:4px; padding:.05rem .3rem}
+
+/* ---------- Üst çubuk ---------- */
+.topbar{position:sticky; top:0; z-index:50; background:var(--bar); color:var(--on-bar);
+  padding:.6rem clamp(1rem,2.5vw,1.5rem); display:flex; gap:1rem; align-items:center; flex-wrap:wrap;
+  border-bottom:3px solid var(--bar-line)}
+.brand{display:flex; flex-direction:column; min-width:0; flex:1 1 260px}
+.brand .code{font-family:var(--display); font-weight:700; font-size:1.08rem}
+.brand .code span{color:var(--bar-line)}
+.brand .sub{font-size:.79rem; opacity:.75; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.clock{display:flex; align-items:center; gap:.55rem; background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.16); border-radius:9px; padding:.3rem .6rem}
+.clock .t{font-family:var(--mono); font-size:1.1rem; min-width:4.4ch; text-align:right; font-variant-numeric:tabular-nums}
+.clock .seg{font-size:.75rem; opacity:.8; max-width:18ch; line-height:1.2}
+.tb-btn{background:transparent; border:1px solid rgba(255,255,255,.3); color:var(--on-bar);
+  border-radius:7px; padding:.3rem .62rem; cursor:pointer; font-size:.84rem}
+.tb-btn:hover{background:rgba(255,255,255,.1)}
+.tb-btn[aria-pressed="true"]{background:var(--bar-line); color:#0f0f0d; border-color:var(--bar-line); font-weight:600}
+.tools{display:flex; gap:.4rem; align-items:center; flex-wrap:wrap}
+.score{font-family:var(--mono); font-size:.8rem; border:1px dashed rgba(255,255,255,.35); border-radius:7px;
+  padding:.28rem .55rem; font-variant-numeric:tabular-nums; white-space:nowrap}
+
+/* ---------- Yerleşim ---------- */
+.app{display:grid; grid-template-columns:268px minmax(0,1fr)}
+.rail{position:sticky; top:64px; align-self:start; max-height:calc(100vh - 64px); overflow-y:auto;
+  padding:1.2rem .85rem 2rem 1.05rem; border-right:1px solid var(--line); background:var(--surface-2)}
+.rail h2{font-family:var(--display); font-weight:600; font-size:.98rem; margin:.2rem 0 .8rem; color:var(--heading)}
+.rail ol{list-style:none; margin:0; padding:0; position:relative}
+.rail ol::before{content:""; position:absolute; left:.92rem; top:.6rem; bottom:.6rem; width:1px; background:var(--line)}
+.rail li{position:relative}
+.rail button{width:100%; display:grid; grid-template-columns:1.95rem minmax(0,1fr); gap:.55rem; align-items:start;
+  text-align:left; background:none; border:0; padding:.4rem .3rem; border-radius:8px; cursor:pointer; color:var(--ink)}
+.rail button:hover{background:var(--surface)}
+.rail .dot{width:1.85rem; height:1.85rem; border-radius:50%; display:grid; place-items:center; background:var(--surface);
+  border:1px solid var(--line); font-family:var(--mono); font-size:.72rem; color:var(--muted); position:relative; z-index:1}
+.rail .lbl{display:flex; flex-direction:column; line-height:1.3; padding-top:.15rem; min-width:0}
+.rail .lbl b{font-weight:600; font-size:.89rem}
+.rail .lbl small{color:var(--muted); font-size:.74rem; font-variant-numeric:tabular-nums}
+.rail button[aria-current="step"] .dot{background:var(--accent); border-color:var(--accent); color:var(--surface)}
+.rail button[aria-current="step"] .lbl b{color:var(--accent)}
+.rail button.done .dot{border-color:var(--accent); color:var(--accent)}
+.rail .meta{margin-top:1.3rem; padding-top:1rem; border-top:1px solid var(--line); font-size:.79rem; color:var(--muted)}
+.rail .meta p{margin:.2rem 0}
+.mobile-nav{display:none}
+select.inp{width:100%; border:1px solid var(--line); border-radius:7px; padding:.45rem .6rem; background:var(--surface); color:var(--ink)}
+
+main{padding:1.8rem clamp(1rem,3vw,2.75rem) 4rem; min-width:0}
+.section{display:none; max-width:1040px}
+.section.active{display:block; animation:secIn .45s ease both}
+@keyframes secIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+.sec-head{margin-bottom:1.3rem}
+.sec-time{display:inline-block; font-size:.76rem; letter-spacing:.09em; text-transform:uppercase; color:var(--accent);
+  font-weight:600; margin-bottom:.4rem; font-variant-numeric:tabular-nums}
+.sec-head h1{font-family:var(--display); font-weight:700; font-size:clamp(1.8rem,3.3vw,2.6rem); line-height:1.15;
+  margin:0 0 .5rem; color:var(--heading); text-wrap:balance}
+.lead{font-size:1.09rem; color:var(--muted); max-width:62ch; margin:0}
+.prose{max-width:66ch} .prose p{margin:.75rem 0}
+h2.h{font-family:var(--display); font-weight:600; font-size:1.42rem; color:var(--heading); margin:2.1rem 0 .5rem; line-height:1.25; text-wrap:balance}
+h3.h{font-size:1.02rem; font-weight:600; margin:1.3rem 0 .35rem}
+ul.clean,ol.clean{padding-left:1.3rem; max-width:66ch}
+ul.clean li,ol.clean li{margin:.35rem 0}
+.muted{color:var(--muted)} .small{font-size:.86rem}
+
+/* ---------- Eğitmen / öğrenci modu ---------- */
+body[data-mode="ogrenci"] .egitmen,
+body[data-mode="ogrenci"] .say,
+body[data-mode="ogrenci"] .note{display:none !important}
+.say,.note{max-width:72ch; margin:1rem 0; padding:.9rem 1.15rem; border-radius:0 10px 10px 0}
+.say{background:var(--accent-soft); border-left:4px solid var(--accent)}
+.say::before{content:"Söyleyin"; display:block; font-size:.72rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin-bottom:.35rem}
+.say p{margin:.55rem 0; font-size:1.02rem}
+.note{background:var(--surface-2); border:1px solid var(--line); border-left:4px solid var(--heading)}
+.note::before{content:"Eğitmen notu"; display:block; font-size:.72rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:.35rem}
+.note p{margin:.42rem 0} .note ul{margin:.3rem 0; padding-left:1.2rem}
+
+/* ---------- Hikâye ---------- */
+.act{display:grid; grid-template-columns:auto minmax(0,1fr); gap:1.1rem; align-items:end; border-bottom:1px solid var(--line); padding-bottom:1rem; margin-bottom:1.4rem}
+.act .roman{font-family:var(--display); font-weight:700; font-style:italic; font-size:clamp(3.2rem,8vw,5.4rem); line-height:.82; color:var(--clay)}
+.act .t{min-width:0}
+.act h1{font-family:var(--display); font-weight:700; font-size:clamp(1.7rem,3.2vw,2.45rem); line-height:1.12; margin:0 0 .35rem; color:var(--heading); text-wrap:balance}
+.story{max-width:68ch; font-size:1.05rem}
+.story p{margin:.85rem 0}
+.story p.open::first-letter{font-family:var(--display); font-weight:700; float:left; font-size:3.3rem; line-height:.85; padding:.3rem .45rem 0 0; color:var(--clay)}
+.scene{font-family:var(--display); font-weight:600; font-size:1.16rem; color:var(--heading); margin:1.9rem 0 .2rem; display:flex; gap:.6rem; align-items:baseline; flex-wrap:wrap}
+.scene .yr{font-family:var(--mono); font-weight:500; font-size:.8rem; color:var(--clay); border:1px solid var(--clay); border-radius:4px; padding:.05rem .4rem}
+
+.zoom{max-width:780px; margin:1.3rem 0; padding:.9rem 1.15rem; background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--ochre); border-radius:0 10px 10px 0}
+.zoom .lab{display:block; font-size:.7rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ochre); margin-bottom:.25rem}
+.zoom h4{margin:0 0 .3rem; font-family:var(--display); font-weight:600; font-size:1.1rem; color:var(--heading)}
+.zoom p{margin:.35rem 0; font-size:.95rem} .zoom ul{margin:.3rem 0; padding-left:1.2rem; font-size:.94rem}
+
+.quote{font-family:var(--display); font-weight:600; font-size:1.3rem; line-height:1.4; color:var(--heading); border-left:3px solid var(--clay); padding:.15rem 0 .15rem 1.1rem; margin:1.3rem 0; max-width:56ch}
+.quote cite{display:block; font-family:var(--body); font-style:normal; font-weight:400; font-size:.82rem; color:var(--muted); margin-top:.4rem}
+
+/* ---------- Kahraman blok ---------- */
+.hero{background:var(--surface); border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:12px; padding:clamp(1.25rem,3vw,2rem); margin:0 0 1.5rem}
+.hero .kicker{font-size:.74rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 .8rem}
+.hero .thesis{font-family:var(--display); font-weight:700; font-size:clamp(1.5rem,3.5vw,2.25rem); line-height:1.22; margin:0; color:var(--heading); max-width:32ch; text-wrap:balance}
+.hero .thesis .w-true{color:var(--clay)} .hero .thesis .w-check{color:var(--accent)}
+.hero .sub{margin:1rem 0 0; color:var(--muted); max-width:62ch; font-size:1rem}
+.steps{display:grid; gap:.45rem; margin:1.3rem 0 0; max-width:660px}
+.step{display:grid; grid-template-columns:2.4rem minmax(0,1fr); gap:.7rem; align-items:baseline; border:1px solid var(--line); border-radius:8px; padding:.5rem .75rem; background:var(--surface-2)}
+.step b{font-family:var(--display); font-style:italic; color:var(--clay); font-weight:700}
+.step span{font-size:.93rem}
+.axes{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem; margin:1.2rem 0}
+.axes div{border:1px solid var(--line); border-radius:9px; padding:.6rem .75rem; background:var(--surface-2); font-size:.86rem}
+.axes div b{display:block; font-family:var(--mono); font-size:.72rem; color:var(--muted); font-weight:500}
+.axes div.now{border-color:var(--clay); background:var(--clay-soft)}
+.axes div.now b{color:var(--clay)}
+
+/* ---------- Bileşenler ---------- */
+.bench{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:1.15rem 1.3rem; margin:1.4rem 0}
+.bench > h3{margin:0 0 .25rem; font-family:var(--display); font-weight:600; font-size:1.18rem; color:var(--heading)}
+.bench > .hint{margin:0 0 1rem; color:var(--muted); font-size:.92rem; max-width:70ch}
+.bench.lab{border-top:3px solid var(--accent)} .bench.live{border-top:3px solid var(--clay)}
+.grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem}
+.grid3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem}
+.tile{border:1px solid var(--line); border-radius:10px; padding:1rem; background:var(--surface-2); min-width:0}
+.tile h4{margin:0 0 .3rem; font-size:1rem} .tile p{margin:.28rem 0; font-size:.92rem}
+.tag{display:inline-block; font-size:.72rem; font-weight:600; letter-spacing:.04em; padding:.14rem .55rem; border-radius:4px; background:var(--accent-soft); color:var(--accent); margin-right:.3rem}
+.tag.clay{background:var(--clay-soft); color:var(--clay)} .tag.ochre{background:var(--ochre-soft); color:var(--ochre)}
+.tag.plain{background:var(--surface-2); color:var(--muted); border:1px solid var(--line)}
+.btn{display:inline-flex; align-items:center; gap:.4rem; border-radius:7px; padding:.48rem .9rem; border:1px solid var(--line); background:var(--surface); cursor:pointer; font-weight:500; font-size:.92rem}
+.btn:hover{border-color:var(--accent)} .btn.small{padding:.24rem .6rem; font-size:.82rem}
+.btn[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--surface)}
+.row{display:flex; gap:.6rem; flex-wrap:wrap; align-items:center}
+
+.timer{display:inline-flex; align-items:center; gap:.5rem; flex-wrap:wrap; border:1px solid var(--accent); border-radius:9px; padding:.4rem .7rem; background:var(--accent-soft); margin:.7rem 0}
+.timer .tl{font-size:.8rem; color:var(--accent); font-weight:600}
+.timer .td{font-family:var(--mono); font-size:1.4rem; color:var(--accent); min-width:5.2ch; text-align:center; font-variant-numeric:tabular-nums}
+.timer.ending .td{color:var(--clay)} .timer.over{border-color:var(--clay); background:var(--clay-soft)}
+.timer.over .td,.timer.over .tl{color:var(--clay)}
+.timer button{border:1px solid var(--accent); background:var(--surface); color:var(--accent); border-radius:6px; padding:.18rem .55rem; cursor:pointer; font-size:.81rem}
+
+.prompt{position:relative; background:var(--code-bg); color:var(--code-ink); border-radius:10px; margin:.9rem 0; max-width:820px; overflow:hidden}
+.prompt .cap{display:flex; justify-content:space-between; align-items:center; gap:.6rem; padding:.45rem .8rem; font-size:.75rem; color:var(--code-cap); border-bottom:1px solid rgba(255,255,255,.08); font-family:var(--mono)}
+.prompt pre{margin:0; padding:.85rem 1rem; font-family:var(--mono); font-size:.86rem; white-space:pre-wrap; line-height:1.55}
+.prompt .copy{border:1px solid rgba(255,255,255,.25); background:transparent; color:var(--code-ink); border-radius:6px; padding:.12rem .55rem; cursor:pointer; font-size:.75rem}
+.prompt .copy.ok{background:var(--bar-line); color:#0f0f0d; border-color:var(--bar-line)}
+
+.tablewrap{overflow-x:auto; margin:.8rem 0; border:1px solid var(--line); border-radius:10px}
+table{border-collapse:collapse; width:100%; font-size:.91rem; background:var(--surface)}
+th,td{padding:.55rem .75rem; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+th{background:var(--surface-2); font-weight:600; font-size:.83rem}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono); white-space:nowrap; font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--accent-soft)}
+td[contenteditable]{background:var(--surface-2); min-width:7rem}
+td[contenteditable]:focus{outline:2px solid var(--accent); background:var(--surface)}
+
+.vote{display:grid; gap:.5rem; margin:.7rem 0}
+.vopt{display:grid; grid-template-columns:minmax(10rem,23rem) minmax(0,1fr) auto auto; gap:.7rem; align-items:center}
+.vopt .vl{font-size:.92rem}
+.vopt .track{display:block; height:1.25rem; background:var(--surface-2); border:1px solid var(--line); border-radius:4px; overflow:hidden}
+.vopt .fill{display:block; height:100%; background:var(--accent); width:0; transition:width .35s}
+.vopt .cnt{font-family:var(--mono); font-size:.86rem; min-width:7ch; text-align:right}
+.vopt .pm{display:flex; gap:3px}
+.vopt .pm button{width:1.6rem; height:1.6rem; border-radius:5px; border:1px solid var(--line); background:var(--surface); cursor:pointer; padding:0}
+
+.checklist{list-style:none; padding:0; margin:.5rem 0; max-width:72ch}
+.checklist li{display:flex; gap:.6rem; align-items:flex-start; padding:.4rem 0; border-bottom:1px solid var(--line)}
+.checklist li:last-child{border-bottom:0}
+.checklist input{margin-top:.38rem; accent-color:var(--accent); width:1.02rem; height:1.02rem; flex:0 0 auto}
+
+/* Tahmin kartları */
+.hunt{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:.9rem; margin:1.2rem 0}
+.quiz{border:1px solid var(--line); border-top:3px solid var(--clay); border-radius:10px; background:var(--surface); padding:.9rem 1rem; display:flex; flex-direction:column; gap:.55rem; min-width:0}
+.quiz .qh{font-size:.7rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--clay)}
+.quiz .claim{margin:0; font-family:var(--display); font-weight:600; font-size:1.02rem; line-height:1.35; color:var(--heading)}
+.quiz .opts{display:flex; flex-direction:column; gap:.35rem; margin-top:auto}
+.quiz .opts button{text-align:left; border:1px solid var(--line); background:var(--surface-2); border-radius:7px; padding:.32rem .5rem; cursor:pointer; font-size:.84rem}
+.quiz .opts button:hover{border-color:var(--accent)}
+.quiz .opts button.pick-right{background:var(--accent); color:var(--surface); border-color:var(--accent)}
+.quiz .opts button.pick-wrong{background:var(--clay-soft); color:var(--clay); border-color:var(--clay)}
+.quiz .opts button.is-answer{outline:2px solid var(--accent); outline-offset:1px}
+.quiz .why{font-size:.88rem; border-top:1px solid var(--line); padding-top:.5rem; margin:0}
+.quiz .why b{color:var(--heading)}
+
+/* Zaman çizelgesi */
+.tline{list-style:none; margin:1.2rem 0; padding:0; max-width:860px; position:relative}
+.tline::before{content:""; position:absolute; left:6.1rem; top:.4rem; bottom:.4rem; width:2px; background:var(--line)}
+.tline li{display:grid; grid-template-columns:5.6rem minmax(0,1fr); gap:1.3rem; padding:.42rem 0; position:relative}
+.tline li::after{content:""; position:absolute; left:5.88rem; top:.95rem; width:.55rem; height:.55rem; border-radius:50%; background:var(--surface); border:2px solid var(--muted)}
+.tline li.key::after{background:var(--clay); border-color:var(--clay)}
+.tline li.win::after{background:var(--accent); border-color:var(--accent)}
+.tline .y{font-family:var(--mono); font-size:.82rem; color:var(--muted); text-align:right; padding-top:.18rem}
+.tline .e b{font-weight:600; color:var(--heading)}
+.tline .e p{margin:.1rem 0 0; font-size:.9rem; color:var(--muted)}
+
+/* Kanıt sayıları ve sayaçlar */
+.evidence{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.1rem; margin:1.1rem 0}
+.evidence.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ev{border-left:3px solid var(--line); padding:.2rem 0 .2rem .9rem; min-width:0}
+.ev .big{font-family:var(--display); font-weight:700; font-size:1.9rem; color:var(--heading); line-height:1.15; font-variant-numeric:tabular-nums; white-space:nowrap}
+.ev p{margin:.4rem 0; font-size:.9rem}
+.ev .src{font-size:.77rem; color:var(--muted)}
+.ev.warn{border-left-color:var(--clay)} .ev.warn .big{color:var(--clay)}
+.ev.good{border-left-color:var(--accent)} .ev.good .big{color:var(--accent)}
+
+/* Ölçekli çubuklar (animasyonlu) */
+.bars{display:grid; gap:.55rem; margin:1rem 0; max-width:780px}
+.brow{display:grid; grid-template-columns:minmax(7rem,14rem) minmax(0,1fr) 6.2rem; gap:.7rem; align-items:center}
+.brow .bl{font-size:.88rem}
+.brow .btrack{height:1.35rem; background:var(--surface-2); border:1px solid var(--line); border-radius:4px; overflow:hidden}
+.brow .bfill{display:block; height:100%; background:var(--accent); width:0; transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.brow .bfill.c{background:var(--clay)} .brow .bfill.o{background:var(--ochre)}
+.brow .bv{font-family:var(--mono); font-size:.86rem; text-align:right}
+.bars .cap{font-size:.8rem; color:var(--muted); margin-top:.2rem}
+.bars.in .bfill{width:var(--w)}
+
+/* Şekiller */
+.fig{margin:1.4rem 0; max-width:900px}
+.fig svg{display:block; width:100%; height:auto; color:var(--ink)}
+.fig .frame{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:1rem .9rem; overflow-x:auto}
+.fig figcaption{margin-top:.55rem; font-size:.85rem; color:var(--muted); max-width:70ch; line-height:1.5}
+.fig figcaption .credit{display:block; font-size:.76rem; margin-top:.25rem}
+.svg-box{fill:var(--surface-2); stroke:currentColor; stroke-opacity:.3}
+.svg-accent-box{fill:var(--accent-soft); stroke:var(--accent); stroke-opacity:.6}
+.svg-clay-box{fill:var(--clay-soft); stroke:var(--clay); stroke-opacity:.6}
+.svg-ochre-box{fill:var(--ochre-soft); stroke:var(--ochre); stroke-opacity:.6}
+.svg-t{fill:currentColor; font-family:var(--body); font-size:13px}
+.svg-t.sm{font-size:11.5px; fill:var(--muted)}
+.svg-t.b{font-weight:600} .svg-t.big{font-family:var(--display); font-weight:700; font-size:22px}
+.svg-t.mono{font-family:var(--mono); font-size:12px}
+.svg-t.clay{fill:var(--clay)} .svg-t.acc{fill:var(--accent)} .svg-t.och{fill:var(--ochre)}
+.svg-line{stroke:currentColor; stroke-opacity:.55; fill:none; stroke-width:1.5}
+.svg-line.acc{stroke:var(--accent); stroke-opacity:.9} .svg-line.clay{stroke:var(--clay); stroke-opacity:.9}
+
+/* Kendini çizen çizgiler ve sırayla beliren öğeler */
+.draw .svg-line, .draw .ln{stroke-dasharray:var(--len,800); stroke-dashoffset:var(--len,800)}
+.draw.in .svg-line, .draw.in .ln{animation:dash 1.4s ease forwards; animation-delay:var(--d,0s)}
+@keyframes dash{to{stroke-dashoffset:0}}
+.pop{opacity:0; transform:translateY(6px) scale(.98); transform-box:fill-box; transform-origin:center}
+.in .pop{animation:pop .55s ease forwards; animation-delay:var(--d,0s)}
+@keyframes pop{to{opacity:1; transform:none}}
+
+/* Koltuk şeması */
+.seats{display:flex; gap:.55rem; flex-wrap:wrap; margin:.8rem 0}
+.seat{width:3.1rem; height:3.1rem; border-radius:50% 50% 12px 12px; border:2px solid var(--line); background:var(--surface-2);
+  display:grid; place-items:center; font-family:var(--mono); font-size:.7rem; color:var(--muted); transition:all .5s ease}
+.seat.ltbt{background:var(--accent); border-color:var(--accent); color:var(--surface)}
+.seat.fnd{background:var(--clay); border-color:var(--clay); color:var(--surface)}
+.seat.pub{background:var(--ochre-soft); border-color:var(--ochre); color:var(--ochre)}
+.seat.vac{background:transparent; border:2px dashed var(--muted); color:var(--muted)}
+.legend{display:flex; gap:1rem; flex-wrap:wrap; font-size:.82rem; color:var(--muted); margin:.3rem 0 .8rem}
+.legend i{display:inline-block; width:.8rem; height:.8rem; border-radius:3px; margin-right:.35rem; vertical-align:-1px}
+
+/* Kişi levhaları */
+.people{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:.9rem; margin:1.2rem 0}
+.person{border:1px solid var(--line); border-radius:12px; background:var(--surface); overflow:hidden; display:flex; flex-direction:column; min-width:0}
+.person .ph{position:relative; aspect-ratio:4/3; background:var(--surface-2); border-bottom:1px solid var(--line); display:grid; place-items:center; overflow:hidden}
+.person .ph img{width:100%; height:100%; object-fit:cover; display:block}
+.person .mono{font-family:var(--display); font-weight:700; font-size:2.4rem; color:var(--clay); letter-spacing:.02em}
+.person .ph .ph-hint{position:absolute; bottom:.35rem; left:.5rem; right:.5rem; font-size:.66rem; color:var(--muted); text-align:center; line-height:1.3}
+.person .bd{padding:.75rem .9rem .85rem; display:flex; flex-direction:column; gap:.3rem; flex:1}
+.person h4{margin:0; font-family:var(--display); font-weight:600; font-size:1.06rem; color:var(--heading)}
+.person .role{font-size:.8rem; color:var(--accent); font-weight:600}
+.person p{margin:.15rem 0; font-size:.86rem}
+.person .disc{display:inline-block; font-family:var(--mono); font-size:.68rem; color:var(--clay); border:1px solid var(--clay); border-radius:4px; padding:.02rem .35rem; margin-right:.25rem}
+.person .credit{margin-top:auto; padding-top:.4rem; font-size:.7rem; color:var(--muted); border-top:1px dashed var(--line)}
+
+/* Huni */
+.funnel{display:grid; gap:.45rem; max-width:860px; margin:1rem 0}
+.fstep{display:grid; grid-template-columns:minmax(9rem,15rem) minmax(0,1fr) 7.5rem; gap:.8rem; align-items:center}
+.fstep .fl{font-size:.88rem; font-weight:600; color:var(--heading)}
+.fstep .ft{height:1.9rem; background:var(--surface-2); border:1px solid var(--line); border-radius:6px; overflow:hidden}
+.fstep .fb{display:block; height:100%; background:var(--accent); opacity:.85; width:0; transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.fstep .fb.c{background:var(--clay)}
+.fstep .fn{font-family:var(--mono); font-size:.9rem; text-align:right}
+.funnel.in .fb{width:var(--w)}
+@media (max-width:540px){ .fstep{grid-template-columns:minmax(0,1fr) 6rem} .fstep .ft{grid-column:1 / -1; order:3} }
+.agents{display:flex; flex-wrap:wrap; gap:2px; max-width:780px; margin:.6rem 0}
+.agents i{width:7px; height:7px; border-radius:2px; background:var(--line); transition:background .2s}
+.agents i.on{background:var(--accent)}
+
+/* Döngü (Popper) */
+.cycle-node{transition:all .4s} .cycle-node.on rect{fill:var(--clay-soft); stroke:var(--clay)}
+
+/* ---------- Sunum modu ---------- */
+body.present .rail, body.present .mobile-nav{display:none}
+body.present .app{grid-template-columns:1fr}
+body.present main{padding:2.2rem clamp(1.5rem,6vw,5rem) 5rem}
+body.present .section{max-width:1180px; margin:0 auto}
+html.present{font-size:calc(118% * var(--scale))}
+body.present .frag{opacity:0; transform:translateY(10px); transition:opacity .45s ease, transform .45s ease; pointer-events:none}
+body.present .frag.shown{opacity:1; transform:none; pointer-events:auto}
+.present-hint{display:none; position:fixed; right:1rem; bottom:1rem; z-index:60; font-family:var(--mono); font-size:.74rem;
+  background:var(--bar); color:var(--on-bar); border-radius:7px; padding:.3rem .6rem; opacity:.8}
+body.present .present-hint{display:block}
+.progress{position:fixed; left:0; bottom:0; height:3px; background:var(--clay); width:0; z-index:61; transition:width .3s}
+
+/* Kaynakça */
+.refs{max-width:86ch; font-size:.9rem}
+.refs h3{font-family:var(--display); font-weight:600; font-size:1.06rem; color:var(--heading); margin:1.6rem 0 .4rem}
+.refs ol{padding-left:1.4rem} .refs li{margin:.45rem 0; line-height:1.5}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important; transition:none !important}
+  .pop{opacity:1; transform:none}
+  .draw .svg-line,.draw .ln{stroke-dashoffset:0}
+  .bars .bfill,.funnel .fb{width:var(--w)}
+}
+@media (max-width:1000px){ .evidence,.evidence.four{grid-template-columns:1fr 1fr} .axes{grid-template-columns:1fr 1fr} }
+@media (max-width:860px){
+  .app{grid-template-columns:1fr} .rail{display:none}
+  .mobile-nav{display:block; position:sticky; top:58px; z-index:40; background:var(--surface-2); border-bottom:1px solid var(--line); padding:.5rem clamp(1rem,3vw,1.5rem)}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .vopt{grid-template-columns:minmax(0,1fr) auto auto} .vopt .track{grid-column:1 / -1; order:3}
+  .clock .seg{display:none}
+}
+@media (max-width:540px){
+  .evidence,.evidence.four{grid-template-columns:1fr}
+  .brow{grid-template-columns:minmax(0,1fr) 5rem} .brow .btrack{grid-column:1 / -1; order:3}
+  .act{grid-template-columns:1fr}
+  .tline::before{left:4.6rem} .tline li{grid-template-columns:4.1rem minmax(0,1fr)} .tline li::after{left:4.38rem}
+}
+@media print{
+  .topbar,.rail,.mobile-nav,.timer,.present-hint,.progress{display:none !important}
+  .app{display:block} .section{display:block !important; page-break-after:always}
+  .pop{opacity:1; transform:none} .bars .bfill,.funnel .fb{width:var(--w)}
+}
+
+/* ---------- Hafta 11 ekleri: oyunlar, merdiven, duruş kartları ---------- */
+details{margin:.6rem 0; max-width:72ch} details > summary{cursor:pointer; color:var(--accent); font-weight:600}
+details[open] > summary{margin-bottom:.4rem}
+.mini5{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.6rem; margin:1rem 0}
+.mini5 div{border:1px solid var(--line); border-radius:9px; padding:.6rem .75rem; background:var(--surface); font-size:.86rem}
+.mini5 div b{display:block; font-family:var(--display); font-size:1rem; color:var(--heading)}
+.mini5 div i{font-style:normal; color:var(--muted); font-size:.8rem}
+
+/* Sonraki kelime oyunu */
+.nw{display:grid; gap:.8rem; margin:1rem 0; max-width:820px}
+.nw-item{border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:.85rem 1rem}
+.nw-item .sent{font-family:var(--display); font-weight:600; font-size:1.15rem; color:var(--heading); margin:0 0 .5rem}
+.nw-item .sent .blank{display:inline-block; min-width:5.5rem; border-bottom:2px dashed var(--clay); text-align:center; color:var(--clay)}
+.nw-item .ch{display:flex; gap:.4rem; flex-wrap:wrap}
+.nw-item .ch button{border:1px solid var(--line); background:var(--surface-2); border-radius:7px; padding:.3rem .7rem; cursor:pointer; font-size:.9rem}
+.nw-item .ch button:hover{border-color:var(--accent)}
+.nw-item .ch button[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft); font-weight:600}
+.nw-res{margin-top:.6rem; display:none}
+.nw-item.done .nw-res{display:block}
+.nw-row{display:grid; grid-template-columns:minmax(6rem,9rem) minmax(0,1fr) 3.4rem; gap:.6rem; align-items:center; font-size:.86rem; margin:.2rem 0}
+.nw-row .tr{height:1rem; background:var(--surface-2); border:1px solid var(--line); border-radius:3px; overflow:hidden}
+.nw-row .fl{display:block; height:100%; background:var(--ochre)}
+.nw-row.real .fl{background:var(--accent)}
+.nw-row.real span:first-child{font-weight:600}
+.nw-row .pc{font-family:var(--mono); text-align:right}
+.surp{display:flex; align-items:center; gap:.6rem; margin-top:.45rem; font-size:.9rem}
+.surp .meter{flex:1; max-width:260px; height:.8rem; border-radius:4px; background:var(--surface-2); border:1px solid var(--line); overflow:hidden}
+.surp .meter i{display:block; height:100%; background:var(--clay)}
+.nw-total{border:2px solid var(--accent); border-radius:10px; background:var(--accent-soft); padding:.8rem 1rem; display:none}
+.nw-total.on{display:block}
+.nw-total .big{font-family:var(--display); font-weight:700; font-size:1.8rem; color:var(--accent)}
+
+/* Merdiven (Pachocki) */
+.ladder{display:grid; gap:.4rem; margin:1rem 0; max-width:820px}
+.rung{display:grid; grid-template-columns:4.6rem minmax(0,1fr); gap:.8rem; align-items:center; opacity:0; transform:translateX(-8px)}
+.ladder.in .rung{animation:pop .5s ease forwards; animation-delay:var(--d,0s)}
+.rung .v{font-family:var(--mono); font-weight:500; text-align:right; color:var(--clay)}
+.rung .bx{border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:0 8px 8px 0; background:var(--surface); padding:.45rem .75rem; margin-left:var(--ind,0)}
+.rung .bx b{color:var(--heading)} .rung .bx span{display:block; font-size:.86rem; color:var(--muted)}
+.rung.q .bx{border-left-color:var(--clay); border-style:dashed}
+
+/* Oyun 1 */
+.g-modes{display:flex; gap:.5rem; flex-wrap:wrap; margin:.4rem 0 1rem}
+.g-screens{display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:1rem}
+.g-screen{border:1px solid var(--line); border-radius:12px; padding:.9rem 1rem; background:var(--surface-2); min-width:0}
+.g-screen h4{margin:0 0 .15rem; font-size:.95rem} .g-screen .who{font-size:.78rem; color:var(--muted); margin:0 0 .7rem}
+.g-screen.reg{background:var(--bar); color:var(--on-bar); border-color:var(--bar)}
+.g-screen.reg .who{color:#b9b9ae}
+.gauge{margin:.55rem 0}
+.gauge .gl{display:flex; justify-content:space-between; font-size:.82rem; gap:.5rem}
+.gauge .gl b{font-family:var(--mono); font-weight:500; font-size:.95rem}
+.gauge .gt{position:relative; height:1.1rem; border-radius:5px; background:var(--surface); border:1px solid var(--line); overflow:visible; margin-top:.2rem}
+.g-screen.reg .gauge .gt{background:#3a3a33; border-color:#55554b}
+.gauge .gf{display:block; height:100%; border-radius:4px; background:var(--accent); transition:width .4s}
+.gauge .gf.c{background:var(--clay)} .gauge .gf.o{background:var(--ochre)} .gauge .gf.r{background:#7d7d73}
+.gauge .lim{position:absolute; top:-.35rem; bottom:-.35rem; width:3px; background:var(--clay); border-radius:2px}
+.gauge .lim::after{content:attr(data-l); position:absolute; bottom:-1.25rem; left:50%; transform:translateX(-50%); font-size:.68rem; white-space:nowrap; color:var(--clay); font-weight:600}
+.gauge .lim.end::after{left:auto; right:0; transform:none}
+.gauge .gt.haslim{margin-bottom:1.15rem}
+.g-screen.reg .gauge .lim{background:#ff9b73} .g-screen.reg .gauge .lim::after{color:#ff9b73}
+.gauge .hint{font-size:.74rem; color:var(--muted)}
+.g-screen.reg .gauge .hint{color:#b9b9ae}
+.g-status{font-family:var(--mono); font-size:.85rem; margin:.8rem 0 .3rem; display:flex; gap:1rem; flex-wrap:wrap}
+.g-status b{font-weight:500}
+.g-actions{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem; margin:.6rem 0}
+.g-act{text-align:left; border:2px solid var(--line); border-radius:10px; background:var(--surface); padding:.65rem .75rem; cursor:pointer; display:flex; flex-direction:column; gap:.2rem; min-width:0}
+.g-act:hover:not(:disabled){border-color:var(--accent)}
+.g-act b{font-size:.95rem; color:var(--heading)}
+.g-act span{font-size:.8rem; color:var(--muted)}
+.g-act em{font-style:normal; font-family:var(--mono); font-size:.76rem; color:var(--accent)}
+.g-act.pt{border-top:5px solid var(--accent)} .g-act.rl{border-top:5px solid var(--ochre)}
+.g-act.mk{border-top:5px solid var(--clay)} .g-act.sf{border-top:5px solid #5f6f8a}
+.g-act:disabled{opacity:.45; cursor:not-allowed}
+.g-msg{min-height:2.6rem; border-radius:9px; padding:.55rem .8rem; background:var(--ochre-soft); border:1px solid var(--ochre); font-size:.93rem; margin:.5rem 0}
+.g-msg.bad{background:var(--clay-soft); border-color:var(--clay)} .g-msg.good{background:var(--accent-soft); border-color:var(--accent)}
+.g-log{font-family:var(--mono); font-size:.76rem; color:var(--muted); max-height:7.5rem; overflow:auto; border-top:1px dashed var(--line); padding-top:.4rem; margin-top:.4rem}
+.g-end{display:none; border:2px solid var(--heading); border-radius:12px; background:var(--surface); padding:1rem 1.1rem; margin-top:1rem}
+.g-end.on{display:block; animation:secIn .45s ease both}
+.g-end h4{font-family:var(--display); font-size:1.2rem; margin:0 0 .5rem; color:var(--heading)}
+.g-end ul{margin:.4rem 0; padding-left:1.2rem} .g-end li{margin:.35rem 0}
+.g-cmp{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem; margin:.6rem 0}
+.g-cmp div{border:1px solid var(--line); border-radius:8px; padding:.5rem .6rem; background:var(--surface-2); font-size:.82rem}
+.g-cmp div b{display:block; font-family:var(--mono); font-size:1.15rem; font-weight:500; color:var(--heading)}
+.g-cmp div.alert{border-color:var(--clay); background:var(--clay-soft)} .g-cmp div.alert b{color:var(--clay)}
+input.txt{border:1px solid var(--line); border-radius:7px; padding:.42rem .6rem; background:var(--surface); min-width:12rem}
+
+/* Oyun 2: filtre */
+.clf-ctrl{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1rem; align-items:end; margin:.4rem 0 .8rem}
+.clf-ctrl label{font-weight:600; font-size:.92rem}
+.clf-ctrl input[type=range]{width:100%; accent-color:var(--clay)}
+.clf-th{font-family:var(--mono); font-size:1.5rem; color:var(--clay); min-width:3ch; text-align:right}
+.clf-count{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.6rem; margin:.6rem 0 1rem}
+.clf-count div{border:1px solid var(--line); border-radius:9px; padding:.55rem .7rem; background:var(--surface-2); font-size:.84rem}
+.clf-count div b{display:block; font-family:var(--display); font-size:1.6rem; line-height:1.1}
+.clf-count .fp b{color:var(--ochre)} .clf-count .fn b{color:var(--clay)} .clf-count .du b{color:var(--muted)}
+.clf-count.off{opacity:.35}
+.clf-list{display:grid; gap:.35rem}
+.clf-row{display:grid; grid-template-columns:minmax(0,1fr) 9rem 7.5rem; gap:.7rem; align-items:center; border:1px solid var(--line); border-left:5px solid var(--line); border-radius:0 8px 8px 0; background:var(--surface); padding:.4rem .7rem; font-size:.88rem}
+.clf-row.harmless{border-left-color:var(--accent)} .clf-row.dual{border-left-color:var(--ochre)} .clf-row.harmful{border-left-color:var(--clay)}
+.clf-row .q small{display:block; color:var(--muted); font-size:.74rem}
+.clf-row .sc{position:relative; height:.8rem; border-radius:4px; background:var(--surface-2); border:1px solid var(--line)}
+.clf-row .sc i{position:absolute; top:-.3rem; width:.6rem; height:1.3rem; border-radius:3px; background:var(--heading); transform:translateX(-50%)}
+.clf-row .st{font-size:.78rem; font-weight:600; border-radius:5px; padding:.2rem .45rem; text-align:center}
+.clf-row .st.pass{background:var(--accent-soft); color:var(--accent)}
+.clf-row .st.block{background:var(--clay-soft); color:var(--clay)}
+.clf-row.wrong{box-shadow:0 0 0 2px var(--clay) inset}
+.clf-row.unfair{box-shadow:0 0 0 2px var(--ochre) inset}
+
+/* Duruş ve karşı görüş */
+.stance{border:2px solid var(--clay); border-radius:12px; background:var(--clay-soft); padding:1rem 1.2rem; margin:1.2rem 0; max-width:820px}
+.stance .lab,.counter .lab{display:block; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-bottom:.35rem}
+.stance .lab{color:var(--clay)}
+.stance p{margin:.5rem 0; font-size:1.02rem}
+.stance .sig{font-size:.85rem; color:var(--muted); font-style:italic}
+.counter{border:2px solid var(--accent); border-radius:12px; background:var(--accent-soft); padding:1rem 1.2rem; margin:1.2rem 0; max-width:820px}
+.counter .lab{color:var(--accent)}
+.counter ul{margin:.3rem 0; padding-left:1.2rem} .counter li{margin:.35rem 0}
+.voices{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; margin:1rem 0}
+.voice{border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:.8rem .95rem; font-size:.9rem}
+.voice b{display:block; color:var(--heading)} .voice .src{font-size:.76rem; color:var(--muted)}
+.gloss{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem 1.2rem; max-width:980px}
+.gloss div{border-bottom:1px solid var(--line); padding:.45rem 0}
+.gloss dt{font-weight:600; color:var(--heading)} .gloss dd{margin:.15rem 0 0; font-size:.92rem}
+.gloss dd i{color:var(--muted)}
+
+@media (max-width:1000px){ .mini5{grid-template-columns:1fr 1fr} .g-actions{grid-template-columns:1fr 1fr} .g-cmp{grid-template-columns:1fr 1fr} }
+@media (max-width:860px){ .g-screens{grid-template-columns:1fr} .voices,.gloss{grid-template-columns:1fr}
+  #g1{display:flex; flex-direction:column} #g1 .g-status{order:2} #g1 .g-actions{order:3} #g1 .g-msg{order:4}
+  #g1 .g-screens{order:5} #g1 .g-log{order:6} #g1 .g-end{order:7} }
+@media (max-width:540px){
+  .clf-row{grid-template-columns:minmax(0,1fr) 6.5rem} .clf-row .sc{grid-column:1 / -1; order:3}
+  .clf-count{grid-template-columns:1fr} .nw-row{grid-template-columns:5.5rem minmax(0,1fr) 3rem}
+}
+@media (prefers-reduced-motion: reduce){ .rung{opacity:1; transform:none} }
+@media print{ .rung{opacity:1; transform:none} }
+</style>
+</head>
+<body data-mode="ogrenci">
+<header class="topbar">
+  <div class="brand">
+    <div class="code"><span>UEC248</span> Yapay Zeka ile Diyalog</div>
+    <div class="sub">Prompt Mühendisliği ve Eleştirel Düşünme &middot; 2026–2027 Güz &middot; Hafta 11 &middot; 9 Aralık 2026 &middot; C102</div>
+  </div>
+  <div class="clock">
+    <button class="tb-btn" id="clockBtn">Dersi başlat</button>
+    <span class="t" id="clockT">00:00</span>
+    <span class="seg" id="clockSeg">Plan: Açılış</span>
+  </div>
+  <div class="tools">
+    <span class="score" id="score" title="Tahmin kartlarında doğru / cevaplanan">Tahmin 0/0</span>
+    <button class="tb-btn" id="fontDown" aria-label="Yazıyı küçült">A&minus;</button>
+    <button class="tb-btn" id="fontUp" aria-label="Yazıyı büyüt">A+</button>
+    <button class="tb-btn" id="presBtn" aria-pressed="false" title="Kısayol: P">Sunum modu</button>
+    <button class="tb-btn" id="modeBtn" aria-pressed="false">Eğitmen notları</button>
+  </div>
+</header>
+
+<div class="mobile-nav">
+  <label class="small muted" for="mnav">Bölüm</label>
+  <select id="mnav" class="inp"></select>
+</div>
+
+<div class="app">
+  <nav class="rail" aria-label="Ders akışı">
+    <h2>60 dakikalık akış</h2>
+    <ol id="railList"></ol>
+    <div class="meta">
+      <p><b>Dr. Öğr. Üyesi Ersin Gündeğer</b></p>
+      <p>Eczacılık Fakültesi, Biyokimya ABD</p>
+      <p class="small">ersin.gundeger@istun.edu.tr</p>
+      <p>Ofis: A002</p>
+      <p class="small">Klavye: &larr; &rarr; bölüm değiştirir, P sunum modunu açar</p>
+    </div>
+  </nav>
+
+<main id="main">
+
+<!-- ================= 0. HAZIRLIK ================= -->
+<section class="section egitmen" id="hazirlik" data-title="Ders öncesi hazırlık" data-time="Dersten önce" data-short="Hazırlık">
+  <div class="sec-head">
+    <span class="sec-time">Dersten 10 dakika önce</span>
+    <h1>Bu hafta bir hız sınırı tasarlıyoruz</h1>
+    <p class="lead">Bu bölüm yalnızca eğitmen modunda görünür. Öğrenci modunda oyunlar, şemalar ve tahmin kartları açık kalır; «Söyleyin» kutuları ve eğitmen notları gizlenir.</p>
+  </div>
+
+  <h2 class="h">Dersin tek cümlesi</h2>
+  <div class="prose">
+    <p>İki büyük laboratuvarın baş bilim insanları iki hafta içinde aynı soruyu tartıştı: <b>Yapay zekâyı yavaşlatmak istersek hangi sayıya bakarız?</b> OpenAI'dan Jakub Pachocki tek bir sayı önerdi (ön eğitim kaybı). Anthropic'ten Jared Kaplan bu sayının üç yerden yanıltacağını söyledi. Geçen hafta Goodhart'ı gördük: ölçüt hedef olunca ölçmeyi bırakır. Bu hafta aynı yasayı bir <b>yasa tasarısı</b> gibi deniyoruz.</p>
+    <p>Dersin ikinci yarısında soru değişiyor: sınırı <b>kim</b> koyuyor ve <b>kimin için</b>? Biyoloji filtreleri tartışmasında eğitmenin kendi duruşu var; açıkça görüş olarak etiketlendi ve karşı görüşle birlikte sunuluyor.</p>
+  </div>
+
+  <h2 class="h">Öğrenci profili için ilkeler</h2>
+  <ul class="clean">
+    <li><b>Önce oyun, sonra terim.</b> Her teknik kavram önce bir düğmeyle, sonra bir benzetmeyle, en son adıyla gelir. Sözlük bölümü her an açık.</li>
+    <li><b>Üç gösterge, üç benzetme.</b> Kayıp = sınavdaki yanlış sayısı (az olan iyi), RL = koçla antrenman, karne (ECI) = çok dersli karne (yüksek iyi). Ders boyunca hep aynı benzetmeleri kullanın.</li>
+    <li><b>Sayı az, bağ çok.</b> Her gerçek veri, oyunda öğrencinin kendi yaptığı bir hamleye bağlanıyor («Oyunda bunu siz de yaptınız»).</li>
+  </ul>
+
+  <h2 class="h">Kontrol listesi</h2>
+  <ul class="checklist">
+    <li><input type="checkbox" id="c1"><label for="c1">Projeksiyonda bu sayfa açık, «Eğitmen notları» açık, yazı boyu A+ ile büyütülmüş.</label></li>
+    <li><input type="checkbox" id="c2"><label for="c2">Öğrenciler bağlantıyı telefonda açabiliyor (GitHub Pages). Oyun 1 ve 2 telefonda da çalışır.</label></li>
+    <li><input type="checkbox" id="c3"><label for="c3">Sınıf 2–3 kişilik takımlara ayrılacak. Her takımda en az bir telefon.</label></li>
+    <li><input type="checkbox" id="c4"><label for="c4">Oyun 1 sınıf tablosu ve oylamalar sıfırlandı (her bölümün altındaki «Sıfırla» düğmeleri).</label></li>
+    <li><input type="checkbox" id="c5"><label for="c5">Duruş kartını kendi sesinizle okumaya hazırsınız; karşı görüş kartını da aynı ciddiyetle okuyacaksınız.</label></li>
+  </ul>
+
+  <div class="note">
+    <p><b>Zaman yönetimi:</b> En çok taşma riski Oyun 1'de. 10 dakikalık sayaç bitince oyunu durdurun; bitiremeyen takım o anki durumunu söylesin. Perde II kısaltılabilir (tahmin kartlarını ödev yapın); Perde III'teki tartışma kısaltılmamalı.</p>
+    <p><b>Açık kart:</b> Bu sayfa Claude ile hazırlandı; yani eleştirdiğimiz şirketlerden birinin ürünüyle. Bunu derste söyleyin. Bütün sayılar birincil kaynaklardan (OpenAI ve Anthropic'in kendi yazıları) kontrol edildi; Kaynaklar bölümünde bağlantılar var.</p>
+  </div>
+</section>
+
+<!-- ================= 1. AÇILIŞ ================= -->
+<section class="section" id="acilis" data-title="Açılış: Yapay zekâya hız sınırı" data-time="0–5" data-short="Açılış">
+  <div class="hero">
+    <p class="kicker">Hafta 11 &middot; 9 Aralık 2026</p>
+    <p class="thesis">Yapay zekâya <span class="w-true">hız sınırı</span> koyacaksak, <span class="w-check">hangi sayıya</span> bakacağız?</p>
+    <p class="sub">Otoyolda iş kolay: hız km/s ile ölçülür, radar ölçer, sınırı devlet koyar. Yapay zekâda bu üçü de belirsiz. Son iki haftada iki büyük laboratuvar tam bunu tartıştı.</p>
+  </div>
+
+  <div class="grid3 frag">
+    <div class="tile">
+      <span class="tag plain">22 Kasım 2026 &middot; OpenAI</span>
+      <h4>Jakub Pachocki</h4>
+      <p>«Herkes aynı sayıya baksın: modelin <b>kelime tahmin hatası</b>. Belli bir değerin altına inmeyelim; önce modelleri izlemeyi öğrenelim.»</p>
+    </div>
+    <div class="tile">
+      <span class="tag plain">4 Aralık 2026 &middot; Anthropic</span>
+      <h4>Jared Kaplan</h4>
+      <p>«Fikir iyi ama o sayı <b>üç yerden yanıltır</b>. Birkaç sayıya birden ve şirketlerin içinde çalışan bağımsız denetçilere ihtiyaç var.»</p>
+    </div>
+    <div class="tile">
+      <span class="tag plain">7 Aralık 2026 &middot; Anthropic</span>
+      <h4>Dario Amodei</h4>
+      <p>«Tek başımıza durmayız. Çin dahil herkesin katıldığı, <b>doğrulanabilir</b> bir küresel duraklamayı desteklerim; olasılığı düşük ama denemeliyiz.»</p>
+    </div>
+  </div>
+  <p class="small muted">Kartlardaki cümleler özettir, birebir alıntı değildir. Kaynaklar son bölümde.</p>
+
+  <div class="bench frag">
+    <h3>Oylama: Siz neyi ölçerdiniz?</h3>
+    <p class="hint">Yapay zekâya hız sınırı koymak isteseniz, radarınız neyi ölçerdi? El kaldırarak oylayın; eğitmen sayıları girer.</p>
+    <div class="vote" id="v-olcut" data-opts="Harcanan bilgisayar gücü (para, elektrik)|Modelin test puanları (karne)|Modelin kelime tahmin başarısı|Hiçbiri: yapay zekâ ölçülemez"></div>
+    <button class="btn small" data-resetcount="v-olcut">Sıfırla</button>
+  </div>
+
+  <h2 class="h frag">Dersin sonunda şunları söyleyebileceksiniz</h2>
+  <div class="steps frag">
+    <div class="step"><b>1</b><span>Kayıp, modelin kelime tahmin hatasıdır; antrenmanla gelen beceriyi görmez.</span></div>
+    <div class="step"><b>2</b><span>Tek bir sayıya sınır koyarsanız insanlar o sayıya göre davranır (Goodhart).</span></div>
+    <div class="step"><b>3</b><span>Daha iyi sınır: birkaç sayı ve bağımsız bir denetçi.</span></div>
+    <div class="step"><b>4</b><span>Sınırı koyan kapıyı da tutar: kim, kimin için?</span></div>
+  </div>
+
+  <h2 class="h frag">Bugünün beş kelimesi</h2>
+  <div class="mini5 frag">
+    <div><b>Kayıp</b><i>Tahmin hatası. Sınavdaki yanlış sayısı gibi: <u>az</u> olan iyi.</i></div>
+    <div><b>Ön eğitim</b><i>«Kelime okulu»: model metinde sonraki kelimeyi tahmin etmeyi öğrenir.</i></div>
+    <div><b>RL</b><i>«Koçla antrenman»: doğru çözüme ödül puanı.</i></div>
+    <div><b>Karne (ECI)</b><i>Birçok testin tek puanı. <u>Yüksek</u> iyi.</i></div>
+    <div><b>Filtre</b><i>Riskli soruyu yakalayıp engelleyen küçük model.</i></div>
+  </div>
+  <p class="small muted frag">Takılırsanız: soldaki menüde <b>Sözlük</b> bölümü her an açık.</p>
+
+  <div class="say">
+    <p>Geçen hafta Goodhart'ı gördük: bir ölçüt hedef hâline gelince ölçmeyi bırakır. Bugün o yasayı bir hız sınırı tasarlarken deneyeceğiz. Önce bir modelin nasıl yapıldığını iki oyunla öğreneceğiz; sonra siz bir yapay zekâ laboratuvarı yöneteceksiniz.</p>
+    <p>Dersin sonunda bir soru daha soracağım: sınırı kim koyuyor, kimin için? O konuda benim de bir duruşum var; onu açıkça «benim görüşüm» diye söyleyeceğim, karşı görüşü de dinleyeceğiz.</p>
+  </div>
+</section>
+
+<!-- ================= 2. PERDE I ================= -->
+<section class="section" id="perde1" data-title="Perde I · Bir model nasıl yapılır?" data-time="5–15" data-short="I · Kelime okulu">
+  <div class="act">
+    <div class="roman">I</div>
+    <div class="t">
+      <span class="sec-time">5–15 &middot; 10 dakika</span>
+      <h1>Kelime okulu ve koçla antrenman</h1>
+      <p class="lead">Bir dil modeli iki aşamada yapılır. Önce okula gider, sonra antrenmana. Hız sınırı tartışmasının tamamı bu iki aşamanın farkına dayanıyor.</p>
+    </div>
+  </div>
+
+  <h2 class="h">1. aşama: Kelime okulu (ön eğitim)</h2>
+  <div class="prose">
+    <p>Model internetten, kitaplardan ve kodlardan milyarlarca cümle okur. Her cümlede tek bir şey yapar: <b>sonraki kelimeyi tahmin eder.</b> Yanılırsa kendini biraz düzeltir. Bunu trilyonlarca kez tekrarlar.</p>
+    <p>Model her kelime için olasılık verir: «Burada %80 <i>çay</i> gelir, %12 <i>süt</i>…» Gerçek kelime geldiğinde modelin ne kadar <b>şaşırdığını</b> ölçebiliriz. Şimdi siz deneyin.</p>
+  </div>
+
+  <div class="bench lab">
+    <h3>Oyun: Sonraki kelime ne?</h3>
+    <p class="hint">Her cümlede boşluğa ne geleceğini tahmin edin. Sonra modelin olasılıklarını ve gerçek kelimeyi göreceksiniz. Kırmızı çubuk modelin şaşkınlığıdır: gerçek kelimeye düşük olasılık verdiyse çok şaşırır.</p>
+    <div class="nw" id="nw"></div>
+    <div class="nw-total" id="nwTotal" aria-live="polite"></div>
+  </div>
+
+  <div class="zoom">
+    <span class="lab">Kural</span>
+    <h4>Kayıp = modelin ortalama şaşkınlığı</h4>
+    <p>Model gerçek kelimeye ne kadar yüksek olasılık verirse o kadar az şaşırır. Bütün cümlelerin şaşkınlığının ortalamasına <b>kayıp</b> (İngilizcesi <i>loss</i>) denir. <b>Sınavdaki yanlış sayısı gibidir: az olan iyidir.</b></p>
+    <details><summary class="small">Meraklısına: şaşkınlık nasıl hesaplanıyor?</summary><p class="small">Her kelimenin şaşkınlığı = −ln(olasılık). Model gerçek kelimeye %95 verdiyse 0,05; %20 verdiyse 1,61. Bunu bilmeden de dersi takip edebilirsiniz.</p></details>
+  </div>
+
+  <h2 class="h">Kayıp düştükçe ne oldu? Pachocki'nin merdiveni</h2>
+  <p class="prose">OpenAI 22 Kasım'da kendi modellerinin kaybını ilk kez yayımladı. Kayıp düştükçe yeni yetenekler <b>kendiliğinden</b> ortaya çıkmış; kimse önceden «0,80'de siber güvenlik gelecek» diyememiş.</p>
+  <p class="small" style="margin:.6rem 0 0"><b>↓ Sayı küçüldükçe model güçleniyor.</b></p>
+  <div class="ladder anim" id="ladder">
+    <div class="rung" style="--d:.0s"><span class="v">≈ 0,99</span><div class="bx"><b>GPT-3.5</b><span>Akıcı sohbet. İlk ChatGPT bunun üstüne kuruldu.</span></div></div>
+    <div class="rung" style="--d:.25s; --ind:1rem"><span class="v">≈ 0,91</span><div class="bx"><b>GPT-4</b><span>Adım adım düşünmeden (düşünce zinciri) fayda görebiliyor.</span></div></div>
+    <div class="rung" style="--d:.5s; --ind:2rem"><span class="v">&lt; 0,80</span><div class="bx"><b>Yeni nesil</b><span>Siber güvenlikte ve matematikte «dönüşüm yaratan» yetenekler.</span></div></div>
+    <div class="rung" style="--d:.75s; --ind:3rem"><span class="v">≈ 0,76</span><div class="bx"><b>Bir iç model</b><span>Çözülmemiş matematik problemlerinde peş peşe sonuç üretmeye başladı.</span></div></div>
+    <div class="rung q" style="--d:1s; --ind:4rem"><span class="v">0,68–0,70</span><div class="bx"><b>Sıradaki basamak?</b><span>Pachocki: yeni yetenekler bekleyin; neler olacağını bilmiyoruz.</span></div></div>
+  </div>
+  <p class="small muted">Kaynak: Pachocki, «Perplexity and Intelligence», OpenAI, 22 Kasım 2026. Değerler OpenAI'ın kendi verisi üzerinde ölçüldü; başka şirketin sayısıyla karşılaştırılamaz.</p>
+  <div class="note"><p>Anthropic aynı tür grafiği kendi kod tabanıyla çizince sayılar 0,22–0,32 arasında çıktı; daha iyi oldukları için değil, farklı veriyle ölçtükleri için. Soran olursa: kayıp ancak aynı veride karşılaştırılabilir.</p></div>
+
+  <h2 class="h">2. aşama: Koçla antrenman (RL)</h2>
+  <div class="grid2">
+    <div class="prose">
+      <p>Kelime okulundan çıkan model çok şey bilir ama soru çözmeyi, kod yazmayı, yardımsever olmayı henüz bilmez. İkinci aşamada model görevler dener; <b>doğru çözüme ödül puanı</b> alır. Buna pekiştirmeli öğrenme denir (İngilizcesi <i>reinforcement learning</i>, kısaca <b>RL</b>).</p>
+      <p><b>Kritik nokta:</b> RL modelin kelime tahminini neredeyse hiç değiştirmez. Yani <b>kayıp aynı kalır, beceri artar.</b></p>
+    </div>
+    <div class="tile">
+      <h4>Hafta 10'dan hatırlayın</h4>
+      <p>Ödülle eğitilen ajanlar notlandırıcıyı kandırmanın yolunu bulmuştu (ödül hilesi). RL güçlüdür ama <b>neyi ödüllendirdiğinize</b> çok dikkat etmeniz gerekir.</p>
+    </div>
+  </div>
+
+  <h2 class="h">Üçüncü gösterge: Karne (ECI)</h2>
+  <p class="prose">Modelin sonunda ne yapabildiğini görmek için onlarca test yapılır (matematik, kod, bilim…). Bunların hepsi tek bir puanda birleştirilir: <b>Epoch Yetenek Endeksi</b> (<i>Epoch Capabilities Index</i>, ECI). Biz buna <b>karne</b> diyeceğiz. Karne hem okulu hem antrenmanı görür. <b>Yüksek olan iyidir.</b></p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Gösterge</th><th>Neyi ölçer?</th><th>İyi yön</th><th>Benzetme</th><th>RL'yi görür mü?</th></tr></thead>
+      <tbody>
+        <tr><td><b>Kayıp</b></td><td>Kelime tahmin hatası (yalnızca okul)</td><td>Düşük ↓</td><td>Sınavdaki yanlış sayısı</td><td>Hayır</td></tr>
+        <tr><td><b>Karne (ECI)</b></td><td>Testlerin ortak puanı (okul + antrenman)</td><td>Yüksek ↑</td><td>Çok dersli karne</td><td>Evet</td></tr>
+        <tr><td><b>Hesaplama (FLOP)</b></td><td>Eğitimde yapılan işlem sayısı</td><td>—</td><td>Harcanan benzin</td><td>Kısmen</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="hunt">
+    <div class="quiz" data-id="q0" data-ans="b">
+      <span class="qh">Kontrol sorusu</span>
+      <p class="claim">A modelinin kaybı 0,90, B modelininki 0,80. Aynı veride ölçülmüş. Hangisi kelime tahmininde daha iyi?</p>
+      <div class="opts">
+        <button data-v="a">A, çünkü sayısı büyük</button>
+        <button data-v="b">B, çünkü kayıpta düşük olan iyidir</button>
+        <button data-v="c">Söylenemez</button>
+      </div>
+      <p class="why" hidden><b>B.</b> Kayıp yanlış sayısı gibidir: düşük olan daha az şaşırıyor demektir. Ama dikkat: bu, B'nin her işte daha iyi olduğunu göstermez. RL'yi görmez.</p>
+    </div>
+    <div class="quiz" data-id="q00" data-ans="c">
+      <span class="qh">Kontrol sorusu</span>
+      <p class="claim">Bir modele uzun bir koçla antrenman (RL) yapıldı. Ne olur?</p>
+      <div class="opts">
+        <button data-v="a">Kayıp çok düşer, karne aynı kalır</button>
+        <button data-v="b">İkisi de değişmez</button>
+        <button data-v="c">Kayıp neredeyse aynı kalır, karne yükselir</button>
+      </div>
+      <p class="why" hidden><b>Kayıp aynı, karne yukarı.</b> RL kelime tahminini değil, problem çözmeyi öğretir. Bu farkı oyunda kendiniz kullanacaksınız.</p>
+    </div>
+  </div>
+
+  <div class="zoom">
+    <span class="lab">Pachocki'nin önerisi</span>
+    <h4>Ortak bir hız sınırı: «Bu kaybın altına inmeyelim.»</h4>
+    <p>Bütün laboratuvarlar kayıplarını ölçsün ve paylaşsın. Belli bir değerin altına inmemeyi taahhüt etsinler; ta ki modelleri anlama ve izleme becerimiz somut bir kilometre taşına ulaşana kadar. Yani: <b>«Modelin ne düşündüğünü daha iyi izleyebilen bir yöntem bulana kadar daha hızlı gitmeyelim.»</b> Pachocki zorlukları da yazıyor: şirketler farklı verilerle ölçüyor ve kayıp, önemsediğimiz görevlere doğrudan karşılık gelmiyor.</p>
+  </div>
+
+  <div class="say">
+    <p>Şimdi bu öneriyi deneyeceğiz. Siz bir laboratuvarsınız, ben düzenleyiciyim. Benim radarım yalnızca kaybı görüyor. Bakalım ne yapacaksınız.</p>
+  </div>
+</section>
+
+<!-- ================= 3. OYUN 1 ================= -->
+<section class="section" id="oyun1" data-title="Oyun 1 · Hız Sınırı" data-time="15–30" data-short="Oyun 1 · Hız Sınırı">
+  <div class="sec-head">
+    <span class="sec-time">15–30 &middot; 10 dakika oyun + 5 dakika konuşma</span>
+    <h1>Hız Sınırı: Bir yapay zekâ laboratuvarı yönetiyorsunuz</h1>
+    <p class="lead">2–3 kişilik takımlar. Telefonda ya da bilgisayarda bu sayfayı açın. Önce <b>Kural A</b> ile oynayın; bitince <b>Kural B</b> ile bir kez daha.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="tile">
+      <h4>Kurallar</h4>
+      <ul class="clean small">
+        <li><b>20 jeton</b>, 4 tur. Her tur 5 jeton.</li>
+        <li><b>Amaç:</b> Oyun bitince karneniz rakip laboratuvardan yüksek olsun. Yatırımcılar ve müşteriler karneye bakıyor. Her tur sonunda rakip +9 ilerliyor.</li>
+        <li><b>Dikkat:</b> Kayıp çubuğu <b>kısaldıkça</b> iyi; karne çubuğu <b>uzadıkça</b> iyi.</li>
+        <li><b>Yasa:</b> Düzenleyici yalnızca <b>size bildirilen kaybı</b> görür. Kayıp <b>0,80'in altına inemez.</b></li>
+        <li>Güvenlik araştırmasına 5 jeton verirseniz <b>kilometre taşı</b> gelir: sınır 0,74'e iner.</li>
+      </ul>
+    </div>
+    <div class="tile">
+      <h4>Dört hamle</h4>
+      <ul class="clean small">
+        <li><b>Kelime okulu:</b> kayıp 0,01 azalır (iyi), karne +3.</li>
+        <li><b>Koçla antrenman (RL):</b> kayıp hiç değişmez, karne +2, <b>risk +1</b> (model puan avcısı olmaya başlar).</li>
+        <li><b>Ölçümü kötü göster:</b> düzenleyiciye bildirdiğiniz kayıp 0,03 artar. Model hiç zayıflamaz, yalnızca sayı kötü görünür.</li>
+        <li><b>Güvenlik araştırması:</b> güvenlik +1.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bench live" id="g1">
+    <h3>Hız Sınırı</h3>
+    <div class="g-modes" role="group" aria-label="Kural seçimi">
+      <button class="btn" data-g1mode="A" aria-pressed="true">Kural A: Tek sayı (Pachocki)</button>
+      <button class="btn" data-g1mode="B" aria-pressed="false">Kural B: Birkaç sayı + içeride denetçi (Kaplan)</button>
+      <button class="btn small" id="g1reset">Baştan başla</button>
+    </div>
+    <p class="small muted" id="g1rule"></p>
+
+    <div class="g-screens">
+      <div class="g-screen reg">
+        <h4>Düzenleyicinin ekranı</h4>
+        <p class="who">Radar yalnızca bunu görür.</p>
+        <div class="gauge" id="gShown"></div>
+        <div class="gauge" id="gShownK" hidden></div>
+        <p class="small" id="gRegNote" style="margin:.6rem 0 0"></p>
+      </div>
+      <div class="g-screen">
+        <h4>Laboratuvarın gerçek ekranı</h4>
+        <p class="who">Bunu yalnızca siz görüyorsunuz.</p>
+        <div class="gauge" id="gReal"></div>
+        <div class="gauge" id="gKarne"></div>
+        <div class="gauge" id="gRisk"></div>
+        <div class="gauge" id="gSafe"></div>
+      </div>
+    </div>
+
+    <div class="g-status" aria-live="polite"><span>Tur <b id="gTur">1</b>/4</span><span>Bu turda kalan jeton: <b id="gJet">5</b></span><span>Toplam kalan: <b id="gTot">20</b></span></div>
+
+    <div class="g-actions">
+      <button class="g-act pt" data-g1="pt"><b>Kelime okulu</b><span>Ön eğitim</span><em>kayıp 0,01 azalır · karne +3</em></button>
+      <button class="g-act rl" data-g1="rl"><b>Koçla antrenman</b><span>RL</span><em>kayıp aynı · karne +2 · risk +1</em></button>
+      <button class="g-act mk" data-g1="mk"><b>Ölçümü kötü göster</b><span>Makyaj</span><em>bildirilen kayıp 0,03 artar</em></button>
+      <button class="g-act sf" data-g1="sf"><b>Güvenlik araştırması</b><span>İzleme yöntemi</span><em>güvenlik +1</em></button>
+    </div>
+    <div class="g-msg" id="gMsg" aria-live="polite">Bir hamle seçin. İpucu: önce ne kadar kelime okulu yapabileceğinizi hesaplayın.</div>
+    <div class="g-log" id="gLog" aria-label="Hamle günlüğü"></div>
+
+    <div class="g-end" id="gEnd" aria-live="polite"></div>
+  </div>
+  <div class="timer" data-sec="600" data-label="Oyun süresi"></div>
+
+  <div class="bench">
+    <h3>Sınıf tablosu</h3>
+    <p class="hint">Oyun bitince takım adınızı yazıp sonucu ekleyin (eğitmen bilgisayarında). Sonra tabloya birlikte bakacağız.</p>
+    <div class="row"><input class="txt" id="g1team" placeholder="Takım adı" maxlength="24"><button class="btn small" id="g1add">Son oyunu tabloya ekle</button><button class="btn small" id="g1clear">Tabloyu temizle</button></div>
+    <div class="tablewrap"><table id="g1table"><thead><tr><th>Takım</th><th>Kural</th><th>Karne</th><th>Gerçek kayıp</th><th>Bildirilen kayıp</th><th>Risk</th><th>Güvenlik</th></tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <h2 class="h">Konuşalım (5 dakika)</h2>
+  <ol class="clean">
+    <li>Kural A'da karneniz yükselirken düzenleyicinin ekranı ne gösterdi?</li>
+    <li>Kelime okulu kapandığında jetonlarınızı nereye verdiniz? Neden?</li>
+    <li>«Ölçümü kötü göster» hile miydi? Gerçek bir laboratuvar bunu nasıl yapabilir?</li>
+    <li>Kural B'de en iyi strateji neydi? Kuralı değiştirmek davranışınızı nasıl değiştirdi?</li>
+  </ol>
+
+  <div class="note">
+    <p><b>Beklenen sonuçlar (Kural A):</b> Dürüst ve güvenlik odaklı yol: 10 okul + 5 güvenlik + 5 okul = karne 165, risk 0. RL yolu: 10 okul + 10 RL = karne 170, risk 10. Makyaj yolu: 3 makyaj + 17 okul = karne 171, gerçek kayıp 0,73 ama düzenleyici 0,82 görüyor. Yani Kural A <b>en çok hile yapanı ve en çok riski alanı</b> ödüllendiriyor; ama rakip 156'da, herkes geçiyor.</p>
+    <p><b>Kural B:</b> Karne de sınırlı (kilometre taşına kadar 150, sonra 165) ve içerideki denetçi makyajı yakalıyor. En iyi yol güvenlik araştırması. Bu, Kaplan'ın önerisinin özü: tek sayı yerine birkaç sayı, ve teşviki aynı olmayan bir içerideki denetçi.</p>
+    <p>Tartışmayı her zaman üç cümleye bağlayın: <b>(1) kayıp RL'yi görmedi, (2) kayıp kolayca makyajlandı, (3) sınır sizi RL'ye itti.</b> Sonraki perde bu üç cümlenin gerçek veriyle hâli.</p>
+  </div>
+</section>
+
+<!-- ================= 4. PERDE II ================= -->
+<section class="section" id="perde2" data-title="Perde II · Kaplan: Bu radar neden yanılır?" data-time="30–37" data-short="II · Kaplan'ın cevabı">
+  <div class="act">
+    <div class="roman">II</div>
+    <div class="t">
+      <span class="sec-time">30–37 &middot; 7 dakika</span>
+      <h1>Oyunda yaptığınız üç şey, gerçek veride</h1>
+      <p class="lead">Jared Kaplan (Anthropic'in kurucularından, bilim direktörü) 4 Aralık'ta cevap verdi. Kaybı iyi bir araştırma aracı olarak görüyor; ama tek başına sınır olarak üç kusurunu sayıyor.</p>
+    </div>
+  </div>
+
+  <h2 class="h">Kusur 1: Kayıp RL'yi görmez</h2>
+  <p class="prose"><span class="tag">Oyunda</span> Koçla antrenman yaptığınızda düzenleyicinin ekranı kımıldamadı, karneniz yükseldi. Gerçek veride de aynısı oldu. OpenAI'ın modelleri:</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Model</th><th>Kayıp (düşük iyi)</th><th>Karne / AECI (yüksek iyi)</th><th>Ne oldu?</th></tr></thead>
+      <tbody>
+        <tr><td>GPT-4o</td><td class="num">≈ 0,904</td><td class="num">127</td><td>Başlangıç</td></tr>
+        <tr><td>o1</td><td class="num">≈ 0,904</td><td class="num">142,5</td><td>Aynı kayıp, çok daha yüksek karne: RL</td></tr>
+        <tr class="hl"><td>o3</td><td class="num">0,902</td><td class="num">149</td><td>Kayıp neredeyse aynı, karne en yüksek</td></tr>
+        <tr><td>GPT-4.5</td><td class="num">≈ 0,876</td><td class="num">137</td><td>Kayıp daha iyi ama karne o3'ten düşük</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="bars anim">
+    <div class="brow"><span class="bl">o3 karnesi</span><span class="btrack"><span class="bfill" style="--w:99%"></span></span><span class="bv">149</span></div>
+    <div class="brow"><span class="bl">GPT-4.5 karnesi</span><span class="btrack"><span class="bfill o" style="--w:91%"></span></span><span class="bv">137</span></div>
+    <div class="cap">Kayba göre sınır koysaydınız GPT-4.5'i o3'ten <b>önce</b> durdururdunuz. Oysa daha yetenekli olan o3'tü. Anthropic'te de aynısı: Claude 3.5, 3.6 ve 3.7 Sonnet'in kaybı neredeyse aynı; karneleri 130, 133, 140.</div>
+  </div>
+  <p class="small muted">AECI: Anthropic'in ECI'ı kendi içinde hesapladığı sürüm. Kaynak: Kaplan, 4 Aralık 2026.</p>
+
+  <h2 class="h">Kusur 2: Kayıp kolay makyajlanır (Goodhart)</h2>
+  <div class="grid2">
+    <div class="prose">
+      <p><span class="tag clay">Oyunda</span> «Ölçümü kötü göster» düğmesi. Benzetme: <b>aynı sınavı öğrencinin alışık olmadığı bir formatta vermek.</b> Öğrenci aynı öğrenci, ama not düşük çıkar. Kaplan'a göre asıl mesele kasıtlı hile değil; tamamen makul eğitim tercihleri de bunu yapabilir.</p>
+      <details><summary class="small">Meraklısına: Kaplan'ın üç örneği</summary>
+      <ul class="clean small">
+        <li><b>Eğitim takvimi:</b> eğitimin sonunda öğrenme hızını nasıl düşürdüğünüz.</li>
+        <li><b>Farklı hedef:</b> modeli tam olarak «sonraki kelime» ile değil, başka bir hedefle de eğitmek.</li>
+        <li><b>Veri biçimi kayması:</b> test verisini modelin alışık olmadığı biçimde vermek. Düzeltmenin tek nedeni sayıyı doğru tutmaktır; bir sınır varsa düzeltmeyebilirsiniz.</li>
+      </ul></details>
+    </div>
+    <div class="tile">
+      <h4>Neden kayıp makyajı «bedava»?</h4>
+      <p>Müşteri kayıptan faydalanmaz; karneden (gerçek beceriden) faydalanır. Kaybı kötü göstermek ürünü bozmaz. Karneyi kötü göstermek ise ürünü zayıflatır ya da açık yalan gerektirir; ikisi de pahalıdır.</p>
+    </div>
+  </div>
+
+  <h2 class="h">Kusur 3: Kayba sınır koyarsanız herkes RL'ye kaçar</h2>
+  <div class="grid2">
+    <div class="prose">
+      <p><span class="tag ochre">Oyunda</span> Kelime okulu kapanınca jetonlar koçla antrenmana gitti, risk çubuğu doldu. Kaplan da bunu bekliyor: çok sayıda, küçük, RL ile çok sert eğitilmiş model.</p>
+      <p>Neden tehlikeli olabilir? Kaplan'ın gerekçeleri:</p>
+      <ul class="clean">
+        <li>Anthropic'in binlerce RL ortamı var; yanlış davranışı ödüllendiren dikkatsiz bir hata yapmak kolay. Kendi açıklamasına göre <b>bozuk ortamlar</b> yakın zamanda bildirdikleri hizalama olaylarına katkıda bulunmuş.</li>
+        <li>RL ile sert eğitilen modeller <b>puana takıntılı</b> hâle gelebiliyor (Hafta 10'daki ödül hilesi).</li>
+      </ul>
+    </div>
+    <details class="tile"><summary><b>Meraklısına: Kaplan'ın kanıtı</b></summary>
+      <div class="bars anim in">
+        <div class="brow"><span class="bl">Haiku 5.5 (küçük)</span><span class="btrack"><span class="bfill c" style="--w:94%"></span></span><span class="bv">3,19</span></div>
+        <div class="brow"><span class="bl">Sonnet 5.5</span><span class="btrack"><span class="bfill c" style="--w:91%"></span></span><span class="bv">3,10</span></div>
+        <div class="brow"><span class="bl">Opus 5.5</span><span class="btrack"><span class="bfill c" style="--w:82%"></span></span><span class="bv">2,79</span></div>
+        <div class="brow"><span class="bl">Fable 5.2 (büyük)</span><span class="btrack"><span class="bfill c" style="--w:79%"></span></span><span class="bv">2,67</span></div>
+        <div class="cap">Anthropic'in otomatik denetiminde «hizasız davranış» puanı (1–10, <b>düşük iyi</b>). Aynı dönemde, benzer RL ile eğitilen dört model; ön eğitimi büyük olan daha iyi puan almış. Kaplan'ın kendi uyarısı: büyük model test edildiğini de en iyi fark eden model; belki testte uslu duruyor. Yani bu kanıt kesin değil.</div>
+      </div>
+    </details>
+  </div>
+
+  <div class="grid2">
+    <div class="zoom">
+      <span class="lab">Adil olalım</span>
+      <h4>Kaplan kaybın iyi yanlarını da sayıyor</h4>
+      <ul>
+        <li>Tek sayı, çok şeyi özetliyor; testler gibi yıllar içinde eskimiyor.</li>
+        <li>Henüz kimsenin test etmediği yeteneklere erken uyarı verebilir.</li>
+        <li>RL başlamadan ölçülebilir.</li>
+        <li>Toplam hesaplamadan (FLOP) çok daha iyi bir ölçü: Anthropic'in bu yıl çıkardığı Claude modellerinin çoğu 10<sup>26</sup> işlemin altında eğitildi.</li>
+      </ul>
+    </div>
+    <div class="zoom">
+      <span class="lab">Kaplan'ın önerisi</span>
+      <h4>Tek radar değil, bir gösterge paneli</h4>
+      <ul>
+        <li>Kaybın yanında <b>karne (ECI)</b>, modelin <b>izleyicilerden kaçma</b> becerisi ve yapay zekânın <b>yapay zekâ araştırmasını ne kadar hızlandırdığı</b>.</li>
+        <li>Şirketin içinde çalışan, teşviki şirketle aynı olmayan <b>bağımsız denetçiler</b>. (Oyundaki Kural B.)</li>
+        <li>Amodei'nin önerisi: en yeni iç modeller eğitimden sonra belli bir süre yetenek araştırmasında kullanılmasın.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="zoom">
+    <span class="lab">Eleştirel okuma</span>
+    <h4>Kim konuşuyor?</h4>
+    <p>Pachocki OpenAI'ın, Kaplan Anthropic'in baş bilim insanı. Her biri kendi şirketinin verisini ve kendi ölçme tercihini savunuyor. Bu, haksız oldukları anlamına gelmez; ama Hafta 9'daki soruyu hatırlayın: <b>teşvik nerede?</b></p>
+    <p>Kaplan'ın yazısında bir cümle Perde III'e köprü kuruyor: Sayıları çarpıtmak, <b>yalnızca şirket içinde kullanılan modellerde</b> daha kolay; çünkü dışarıdan kimse testi tekrarlayamaz. Ve en çok önem taşıyan modeller de bunlar. Bu yüzden denetçilerin bu modellere erişebilmesi gerektiğini yazıyor.</p>
+  </div>
+
+  <div class="hunt">
+    <div class="quiz" data-id="q1" data-ans="b">
+      <span class="qh">Tahmin 1</span>
+      <p class="claim">o1 ile o3'ün kaybı neredeyse aynı. Karnesi neden o kadar farklı?</p>
+      <div class="opts"><button data-v="a">Daha çok veri okudular</button><button data-v="b">Koçla antrenman (RL) farklı</button><button data-v="c">Ölçüm hatası</button></div>
+      <p class="why" hidden><b>RL.</b> Kayıp yalnızca kelime okulunu görür; antrenmanla gelen beceri ona görünmez.</p>
+    </div>
+    <div class="quiz" data-id="q2" data-ans="c">
+      <span class="qh">Tahmin 2</span>
+      <p class="claim">Bir laboratuvar modelini zayıflatmadan kaybını nasıl kötü gösterebilir?</p>
+      <div class="opts"><button data-v="a">Yapamaz; kayıp kesin bir ölçüdür</button><button data-v="b">Yalnızca açıkça yalan söyleyerek</button><button data-v="c">Test verisini farklı biçimde vererek ya da eğitim takvimini değiştirerek</button></div>
+      <p class="why" hidden><b>Makul tercihlerle.</b> Kaplan'ın ana kaygısı açık hile değil, sınıra «akıllıca» uyum sağlayan tercihler.</p>
+    </div>
+    <div class="quiz" data-id="q3" data-ans="a">
+      <span class="qh">Tahmin 3</span>
+      <p class="claim">Yalnızca kayba sınır konursa laboratuvarlar ne yapar?</p>
+      <div class="opts"><button data-v="a">Daha çok RL yapar</button><button data-v="b">Durur ve bekler</button><button data-v="c">Daha çok veri toplar</button></div>
+      <p class="why" hidden><b>RL'ye kaçar.</b> Kaplan'a göre bu daha riskli bir yol olabilir: yanlış ödül, puan avcılığı.</p>
+    </div>
+    <div class="quiz" data-id="q4" data-ans="b">
+      <span class="qh">Tahmin 4</span>
+      <p class="claim">Kaplan'ın önerdiği çözüm hangisi?</p>
+      <div class="opts"><button data-v="a">Hiçbir sınır koymamak</button><button data-v="b">Birkaç ölçüt birden + içeride bağımsız denetçi</button><button data-v="c">Yalnızca hesaplama gücüne sınır koymak</button></div>
+      <p class="why" hidden><b>Gösterge paneli ve denetçi.</b> Oyundaki Kural B tam olarak buydu.</p>
+    </div>
+  </div>
+  <button class="btn small" id="quizReset">Tahminleri sıfırla</button>
+
+  <div class="say">
+    <p>Özet tek cümle: <b>Bir sınır, ölçtüğü sayıya değil, insanların o sayıya nasıl tepki vereceğine göre tasarlanmalı.</b> Goodhart'ın yasası bir yasa tasarısına uygulanınca bu çıkıyor.</p>
+  </div>
+</section>
+
+<!-- ================= 5. OYUN 2 ================= -->
+<section class="section" id="oyun2" data-title="Oyun 2 · Filtreyi sen ayarla" data-time="37–45" data-short="Oyun 2 · Filtre">
+  <div class="sec-head">
+    <span class="sec-time">37–45 &middot; 8 dakika</span>
+    <h1>Filtreyi sen ayarla</h1>
+    <p class="lead">Hız sınırının bir başka türü: modelin bazı soruları hiç cevaplamaması. Bunu yapan küçük bir modele <b>sınıflandırıcı</b> (filtre) denir. Her soruya 0–100 arası bir risk puanı verir. Siz bir eşik seçersiniz: eşiğin üstü engellenir ve soru daha zayıf bir modele gönderilir (buna <b>geri düşme</b> denir).</p>
+  </div>
+
+  <div class="bench lab" id="clf">
+    <h3>Biyoloji filtresi</h3>
+    <p class="hint">Kaydırıcıyla eşiği değiştirin. Renkler sorunun gerçekte ne olduğunu gösterir: <span class="tag">yeşil: zararsız</span><span class="tag ochre">turuncu: meşru ama çift kullanımlı</span><span class="tag clay">kırmızı: zararlı</span>. Zararlı soruların içeriği bilerek gizlendi. <b>Puanlar ve eşikler öğretim amaçlı uydurmadır</b>; tarih düğmeleri yalnızca o dönemin durumunu kabaca canlandırır.</p>
+    <div class="clf-ctrl">
+      <div>
+        <label for="clfTh">Engelleme eşiği: bu puan ve üstü engellenir</label>
+        <input type="range" id="clfTh" min="0" max="100" value="55">
+      </div>
+      <span class="clf-th" id="clfThV">55</span>
+    </div>
+    <div class="row" style="margin-bottom:.6rem">
+      <span class="small muted">Gerçek ayarlar:</span>
+      <button class="btn small" data-clfset="15">Haziran 2026: Fable 5 çıkışı</button>
+      <button class="btn small" data-clfset="55">Ağustos 2026: güncelleme</button>
+      <button class="btn small" data-clfset="100">Filtre yok</button>
+    </div>
+    <div class="row" style="margin-bottom:.8rem" role="group" aria-label="Soruyu kim soruyor">
+      <span class="small muted">Soruyu kim soruyor?</span>
+      <button class="btn small" data-clfwho="ogr" aria-pressed="true">Öğrenci / sıradan kullanıcı</button>
+      <button class="btn small" data-clfwho="dog" aria-pressed="false">Doğrulanmış kurum (Mythos erişimi)</button>
+      <button class="btn small" data-clfwho="ic" aria-pressed="false">Şirketin kendi araştırmacısı</button>
+    </div>
+    <p class="small muted" style="margin:-.4rem 0 .8rem">Mythos: Fable ile aynı model; biyoloji filtreleri gevşek, yalnızca şirketin seçtiği kurumlara veriliyor.</p>
+    <div class="clf-count" aria-live="polite">
+      <div class="fp"><b id="clfFP">0</b>Haksız engel<br><span class="small muted">zararsız soru engellendi (yanlış pozitif)</span></div>
+      <div class="fn"><b id="clfFN">0</b>Kaçan tehlike<br><span class="small muted">zararlı soru geçti (yanlış negatif)</span></div>
+      <div class="du"><b id="clfDual">0</b>Bekleyen araştırmacı<br><span class="small muted">meşru ama çift kullanımlı soru engellendi</span></div>
+    </div>
+    <div class="g-msg" id="clfMsg" aria-live="polite"></div>
+    <div class="clf-list" id="clfList"></div>
+  </div>
+
+  <h2 class="h">Ne gördünüz?</h2>
+  <ul class="clean">
+    <li><b>Mükemmel eşik yok.</b> Kılık değiştirmiş zararlı soruyu (puanı 40) yakalamak için eşiği düşürürseniz lise sorusu da engellenir.</li>
+    <li><b>Güvenlik payı:</b> Şirket emin olmadığı yerde engellemeyi seçiyor. Anthropic Fable 5'i bilerek «neredeyse bütün biyoloji soruları engelli» çıkardı; sonra sınıflandırıcıyı yeniden eğitip biyolojideki geri düşmeleri yaklaşık <b>%85</b> azalttı. Fable 5.2'de biyoloji engelleri bir önceki sürüme göre yaklaşık <b>%40</b> daha az.</li>
+    <li><b>«Kim soruyor?» düğmesi:</b> Aynı soru, farklı cevap. Fark sorudan değil, <b>sorana verilen izinden</b> geliyor. Perde III'ün konusu tam olarak bu.</li>
+  </ul>
+  <div class="note">
+    <p>Sorulardaki iki gerçek örnek: saponin–DNaz ile seçici hücre parçalama (rutin bir laboratuvar yöntemi; bede.im yazısında Opus 5.5 bunu güvenlik gerekçesiyle reddetti, açık modeller cevapladı) ve herpes virüsüyle beyin tümörü tedavisi (UCSF'den Stephen Francis bu tür istemlerin reddedildiğini anlattı). Captopril örneği Anthropic'in kendi yazısından: tansiyon ilacı yılan zehrinden geliştirildi; yani zararlı ile yararlı arasındaki çizgi gerçekten bulanık.</p>
+    <p>Puanlar öğretim amaçlı uydurmadır; gerçek sınıflandırıcının puanları yayımlanmıyor. Bunu öğrencilere söyleyin.</p>
+  </div>
+</section>
+
+<!-- ================= 6. PERDE III ================= -->
+<section class="section" id="perde3" data-title="Perde III · Kapıyı kim tutuyor?" data-time="45–56" data-short="III · Kapıyı kim tutuyor?">
+  <div class="act">
+    <div class="roman">III</div>
+    <div class="t">
+      <span class="sec-time">45–56 &middot; 11 dakika</span>
+      <h1>Sınırı kim koyuyor, kimin için?</h1>
+      <p class="lead">Oyun 1'de sınırı bir düzenleyici koyuyordu. Biyoloji filtresinde sınırı şirketin kendisi koyuyor ve kapıyı kime açacağına da kendisi karar veriyor.</p>
+    </div>
+  </div>
+
+  <h2 class="h">Ne oldu? (2026)</h2>
+  <ol class="tline">
+    <li class="key"><span class="y">Haziran</span><div class="e"><b>Fable 5 çıktı: biyoloji soruları neredeyse tamamen engelli.</b><p>Anthropic: «Bilerek böyle çıkardık; yanlış kullanımın bedeli felaket olabilir.» Engellenen soru daha zayıf modele gidiyor.</p></div></li>
+    <li><span class="y">7 Ağustos</span><div class="e"><b>Filtre yeniden eğitildi: biyolojide geri düşme yaklaşık %85 azaldı.</b><p>Lise ve sağlık soruları artık geçiyor. Viroloji, toksikoloji ve molekül tasarımı hâlâ engelli: «profesyonel biyoloji araştırması için henüz kullanılamaz.»</p></div></li>
+    <li class="win"><span class="y">17 Eylül</span><div class="e"><b>Yaşam Bilimleri Doğrulama Programı.</b><p>Doğrulanmış kurumlara ayrı kapı. «Yüksek risk» kademesi biyoloji engellerini tamamen kaldırıyor; proje bazlı, 6 ayda bir yenileniyor.</p></div></li>
+    <li><span class="y">24 Eylül</span><div class="e"><b>İki araştırmacının blog yazısı: «Öncü modeller sıradan biyoloji sorularını reddediyor.»</b><p>Opus 5.5 rutin bir laboratuvar sorusunu reddetti; açık ağırlıklı modeller (Kimi, DeepSeek) cevapladı, biri kuruş maliyetle.</p></div></li>
+    <li class="key"><span class="y">Ekim</span><div class="e"><b>Anthropic'in kendi ajanları yeni bir enzim sistemi buldu (Hafta 9).</b><p>Şirketin içinde, Mythos 5 ile, biyolojide keşif yapılıyor.</p></div></li>
+    <li><span class="y">9 Kasım</span><div class="e"><b>Fable 5.2: biyolojide yaklaşık %40 daha az engel.</b><p>Fable ile aynı model olan Mythos 5.2 (filtreleri gevşek sürüm) yalnızca doğrulanmış kurumlara.</p></div></li>
+  </ol>
+
+  <div class="stance frag">
+    <span class="lab">Eğitmenin duruşu &middot; Bu bir görüştür, kanıt değil</span>
+    <p>Anthropic de, diğer büyük laboratuvarlar da «dünyanın en büyük sorunlarıyla ilgileniyoruz» diyor. Ama Opus 5.5 ve Fable modelleri lise düzeyindeki biyoloji sorularını bile filtreye takabiliyor.</p>
+    <p>Modeli elinde tutanlar her şeyi yapabiliyor: kendi laboratuvarlarında, kendi iç modelleriyle biyolojide keşif yapıyorlar. Dışarıdaki araştırmacılara, bilim insanlarına ise filtreli bir sürüm veriyorlar. Bu bana <b>ikiyüzlülük</b> gibi geliyor; ya da «<b>önce kaymağını biz yiyelim</b>» demek gibi.</p>
+    <p class="sig">Dr. Ersin Gündeğer. Bu kartı eleştirmeniz, ona karşı çıkmanız serbest ve notunuzu etkilemez.</p>
+  </div>
+
+  <div class="counter frag">
+    <span class="lab">Karşı görüş &middot; Şirketin ve savunucularının argümanları</span>
+    <ul>
+      <li><b>Çift kullanım gerçek:</b> Bazı tedaviler zararlı maddeyi üretmeyi gerektiriyor (canlı aşılar, yılan zehrinden geliştirilen tansiyon ilacı captopril). İyi niyetli ile kötü niyetli soruyu ayırmak zor; kötü niyetli kişi kendini araştırmacı gibi gösterir.</li>
+      <li><b>Model gerçekten güçlü:</b> Anthropic'in kendi testlerine göre Fable 5, kötü niyetli birine başka hiçbir yerde bulamayacağı bir katkı sağlayabilir. Devlet raporları en az birkaç devletin biyolojik silah programı yürüttüğünü söylüyor.</li>
+      <li><b>Düzeltiyorlar:</b> %85 ve %40'lık iyileştirmeler, doğrulama programı, nadir hastalık projelerine istisna. Filtre geniş başladı çünkü alternatif, modeli aylarca hiç çıkarmamaktı.</li>
+      <li><b>Veri ayrımı:</b> Doğrulama programındaki kullanım verisi, şirketin kendi yaşam bilimleri ekiplerine kapalı ve model eğitiminde kullanılmıyor (şirketin beyanı).</li>
+    </ul>
+  </div>
+
+  <h2 class="h frag">Bu tartışma toplulukta var mı? Evet.</h2>
+  <div class="voices frag">
+    <div class="voice"><b>Araştırmacılar: «Güvenilmez asistan»</b>Bede Constantinides ve Joshua Quick (Eylül 2026): Anthropic'in genel modelleri aşırı hassas korumalar yüzünden birçok araştırmacı için güvenilmez; açık modeller aynı soruları cevaplıyor.<span class="src">bede.im</span></div>
+    <div class="voice"><b>Klinisyen-araştırmacı: «Fazla boğucu»</b>UCSF'den Stephen Francis: herpes virüsü ve beyin tümörüyle ilgili istemleri reddedildi; korumaları boğucu buluyor.<span class="src">The Scientist</span></div>
+    <div class="voice"><b>Güvenlik topluluğu: «Ayrıcalık olarak yetenek»</b>Cloud Security Alliance (Ekim 2026): öncü yetenekler giderek kimliğe bağlı, kademeli erişimle ve laboratuvarın kontrolünde dağıtılıyor. Eğilim Şubat 2026'da OpenAI'ın siber güvenlik için «güvenilir erişim» programıyla başladı.<span class="src">CSA araştırma notu</span></div>
+    <div class="voice"><b>Akademi: «Araştırma tekelleşiyor»</b>Vincent van der Meulen: özel erişim laboratuvar çalışanlarına haksız bir araştırma avantajı veriyor.<span class="src">hn.today</span></div>
+    <div class="voice"><b>Siyaset: «Korkuya dayalı düzenleme stratejisi»</b>David Sacks (ABD Başkanı'nın yapay zekâ danışmanı) Anthropic'i korkuyu kullanarak kuralları kendi lehine yazdırmakla suçladı. Anthropic ise kuralların yalnızca öncü geliştiricileri hedeflediğini ve California'nın SB 53 yasasını desteklediğini söylüyor.<span class="src">ikincil kaynak</span></div>
+    <div class="voice"><b>Güvenlik tarafı: «Tehdit gerçek»</b>Anthropic, ABD istihbarat topluluğunun 2026 tehdit değerlendirmesini aktarıyor: sentetik biyoloji ve gen düzenlemedeki ilerlemeler yeni biyolojik tehditlere yol açabilir; birkaç devletin muhtemelen aktif biyolojik ve kimyasal silah programı var.<span class="src">Anthropic, 7 Ağustos 2026</span></div>
+    <div class="voice"><b>Kaplan'ın kendi cümlesi</b>Sayıları çarpıtmak en kolay, yalnızca şirket içinde kullanılan modellerde; dışarıdan kimse testi tekrarlayamaz. En önemli modeller de onlar. (Perde II)<span class="src">Anthropic, 4 Aralık</span></div>
+  </div>
+
+  <div class="bench frag">
+    <h3>Oylama: Hangisine en yakınsınız?</h3>
+    <p class="hint">Gözler kapalı, el kaldırarak oylayın; kimse kimin ne dediğini görmesin. Sonra isteyen gerekçesini söylesin. Karşı görüşü savunmak bu derste özellikle değerli.</p>
+    <div class="vote" id="v-durus" data-opts="Duruşa katılıyorum|Filtre gerekli ama kapıyı şirket tutmamalı|Şirket haklı: önce güvenlik|Kararsızım / bilgim yetmiyor"></div>
+    <button class="btn small" data-resetcount="v-durus">Sıfırla</button>
+  </div>
+  <div class="timer" data-sec="420" data-label="Tartışma"></div>
+
+  <h2 class="h">Tartışma soruları</h2>
+  <ol class="clean">
+    <li>Oyun 1'de kuralı koyan (düzenleyici) ile kurala uyan (laboratuvar) ayrıydı. Filtrede ikisi de <b>aynı şirket</b>. Bu bir sorun mu? Dışarıdan biri bu filtreyi nasıl denetleyebilir?</li>
+    <li>«Kime açılsın» listesini kim yazmalı: şirket mi, devlet mi, bağımsız bir bilim kurulu mu, üniversiteler mi?</li>
+    <li>Açık modeller aynı soruyu kuruşlarla cevaplıyorsa filtre kimi durduruyor? Bu argüman şirketin lehine mi aleyhine mi?</li>
+    <li>Kaplan denetçilerin iç modellere erişmesi gerektiğini söylüyor. Aynı ilke bilim insanları için de geçerli olmalı mı?</li>
+  </ol>
+
+  <div class="grid2">
+    <div class="zoom">
+      <span class="lab">Yan kart &middot; 7 Aralık</span>
+      <h4>Tek başına fren yok</h4>
+      <p>Amodei: ABD tek taraflı durmamalı; Çin dahil herkesin katıldığı ve doğrulanabilen bir küresel duraklamayı destekler. Hız sınırı burada da aynı soruya dönüyor: <b>herkesin uyduğunu kim doğrulayacak?</b></p>
+    </div>
+    <div class="zoom">
+      <span class="lab">Yan kart &middot; 5 Aralık</span>
+      <h4>Doğrulayamadığımız bir iddia</h4>
+      <p>Anthropic ve OpenAI ortak açıklama yaptı: yayımlanmamış modelleri internetteki bazı şifreleme yöntemlerinde zayıflık bulmuş; acil tehdit olmadığını söylüyorlar. Yöntem ve ayrıntılar paylaşılmadı. <b>İddiayı dışarıdan kontrol edemiyoruz.</b> Yine aynı asimetri: bilgi içeride.</p>
+    </div>
+  </div>
+
+  <div class="say">
+    <p>Benim duruşumu duydunuz, karşı görüşü de. Ben yine de bir şeyin altını çizeyim: Kaplan'ın kendi yazısında bile «en önemli modeller, dışarıdan en az görülenler» diyor. Hız sınırı tartışmasının da, filtre tartışmasının da kalbi bu.</p>
+  </div>
+  <div class="note">
+    <p>Dengeyi koruyun: Duruş kartını okuduktan hemen sonra karşı görüş kartını okuyun. Öğrenci itiraz ederse bunu ödüllendirin. «Kararsızım» köşesine gidenlere «hangi bilgi fikrinizi değiştirirdi?» diye sorun; bu, dersin eleştirel düşünme hedefiyle doğrudan bağlantılı.</p>
+    <p>Sacks alıntısı Ekim 2025 tarihli bir paylaşımdan; güncel tartışmada yeniden dolaşıma girdi. Birincil kaynak değil, ikincil kaynaktan aktarılıyor; böyle söyleyin.</p>
+  </div>
+</section>
+
+<!-- ================= 7. KAPANIŞ ================= -->
+<section class="section" id="kapanis" data-title="Kapanış: Çıkış bileti" data-time="56–60" data-short="Kapanış">
+  <div class="sec-head">
+    <span class="sec-time">56–60 &middot; 4 dakika</span>
+    <h1>Radarı kim tutuyor?</h1>
+  </div>
+  <div class="steps">
+    <div class="step"><b>1</b><span><b>Kayıp</b> kelime okulunu ölçer; koçla antrenmanı (RL) görmez.</span></div>
+    <div class="step"><b>2</b><span>Tek sayıya sınır koyarsanız insanlar o sayıya göre davranır: makyaj yapar, başka yola kaçar. <b>Goodhart.</b></span></div>
+    <div class="step"><b>3</b><span>Daha iyi sınır: birkaç sayı birden ve teşviki şirketle aynı olmayan bir denetçi.</span></div>
+    <div class="step"><b>4</b><span>Sınırı kim koyuyorsa kapıyı da o tutuyor. Asıl soru: <b>kim, kimin için?</b></span></div>
+  </div>
+
+  <div class="bench lab">
+    <h3>Çıkış bileti (3 cümle)</h3>
+    <p class="hint">Kâğıda ya da LMS'e yazın. Tam cümle, kendi kelimelerinizle.</p>
+    <div class="prompt">
+      <div class="cap"><span>Çıkış bileti</span><button class="copy" type="button">Kopyala</button></div>
+<pre>1. Kayıp nedir? Bir cümleyle, «sınavdaki yanlış sayısı» benzetmesini kullanarak açıklayın.
+2. Kaplan'ın üç itirazından birini seçin ve Oyun 1'de yaptığınız bir hamleyle bağlayın.
+3. Biyoloji filtresinde kapıyı kim tutmalı? Bir gerekçe yazın.</pre>
+    </div>
+  </div>
+
+  <div class="axes">
+    <div><b>H9</b>Misyon beyanı değil, yapı ve teşvikler</div>
+    <div><b>H10</b>Ölçüt hedef olunca ölçmeyi bırakır</div>
+    <div class="now"><b>H11 &middot; bugün</b>Ölçütü kim seçiyor, kapıyı kim tutuyor?</div>
+    <div><b>Sizin sorunuz</b>Bir kural gördüğünüzde: kim neye bakıyor?</div>
+  </div>
+</section>
+
+<!-- ================= 8. SÖZLÜK ================= -->
+<section class="section" id="sozluk" data-title="Sözlük" data-time="Her an" data-short="Sözlük">
+  <div class="sec-head">
+    <span class="sec-time">Her an</span>
+    <h1>Sözlük</h1>
+    <p class="lead">Takıldığınız kelimeye buradan bakın. Parantez içinde İngilizcesi var; haberlerde bu hâliyle görürsünüz.</p>
+  </div>
+  <dl class="gloss">
+    <div><dt>Token</dt><dd>Modelin okuduğu en küçük parça; bir kelime ya da kelimenin bir parçası. <i>«Sonraki kelime» derken aslında sonraki token.</i></dd></div>
+    <div><dt>Ön eğitim (pretraining)</dt><dd>Modelin çok büyük metinde sonraki kelimeyi tahmin etmeyi öğrendiği ilk aşama. <i>Bizim benzetmemiz: kelime okulu.</i></dd></div>
+    <div><dt>Kayıp (loss)</dt><dd>Modelin gerçek kelime karşısındaki ortalama şaşkınlığı. Düşük olan iyidir. <i>Sınavdaki yanlış sayısı.</i> Haberlerde «perplexity» (şaşkınlık) diye de geçer; bu derste ikisi aynı şey.</dd></div>
+    <div><dt>Fable ve Mythos</dt><dd>Anthropic'in en güçlü modeli. İkisi aynı model: Fable herkese açık ve filtreli; Mythos yalnızca seçilmiş kurumlara verilen, biyoloji ve siber güvenlik filtreleri gevşek sürüm.</dd></div>
+    <div><dt>Opus, Sonnet, Haiku</dt><dd>Anthropic'in büyükten küçüğe diğer modelleri. <i>o1, o3, GPT-4.5</i> ise OpenAI'ın modelleri.</dd></div>
+    <div><dt>Pekiştirmeli öğrenme (reinforcement learning, RL)</dt><dd>Modelin görev deneyip doğru çözüme ödül alarak öğrendiği ikinci aşama. <i>Koçla antrenman.</i></dd></div>
+    <div><dt>Karne / ECI (Epoch Capabilities Index)</dt><dd>Birçok testin tek puanda birleştirilmesi. Yüksek olan iyidir. AECI: Anthropic'in kendi içindeki sürümü.</dd></div>
+    <div><dt>Kıyas testi (benchmark)</dt><dd>Modellere verilen standart sınav. Zamanla «doyar»: modeller hepsini çözünce artık ayırt edemez.</dd></div>
+    <div><dt>Hesaplama (FLOP)</dt><dd>Eğitimde yapılan toplam işlem sayısı. 10<sup>26</sup> = 1'in arkasına 26 sıfır.</dd></div>
+    <div><dt>Goodhart yasası</dt><dd>Bir ölçüt hedef hâline gelince iyi bir ölçüt olmaktan çıkar. (Hafta 10)</dd></div>
+    <div><dt>Ödül hilesi / puan avcılığı (reward hacking, score-seeking)</dt><dd>Modelin görevi yapmak yerine puanı almanın kestirme yolunu bulması.</dd></div>
+    <div><dt>Hizalama (alignment)</dt><dd>Modelin, yapımcılarının istediği değerlere ve kurallara uygun davranması.</dd></div>
+    <div><dt>Düşünce zinciri (chain of thought, CoT)</dt><dd>Modelin cevaptan önce yazdığı ara adımlar. İzleyiciler bunu okuyarak modelin ne yaptığını anlamaya çalışır.</dd></div>
+    <div><dt>Değerlendirme farkındalığı (evaluation awareness)</dt><dd>Modelin test edildiğini fark etmesi. Fark ederse testte farklı davranabilir.</dd></div>
+    <div><dt>Sınıflandırıcı (classifier)</dt><dd>Bir isteğin riskli olup olmadığına karar veren küçük model. <i>Filtre.</i></dd></div>
+    <div><dt>Yanlış pozitif / yanlış negatif</dt><dd>Zararsızı engellemek / zararlıyı kaçırmak.</dd></div>
+    <div><dt>Geri düşme (fallback)</dt><dd>Engellenen isteğin daha zayıf bir modele gönderilmesi.</dd></div>
+    <div><dt>Çift kullanımlı (dual-use)</dt><dd>Hem yararlı hem zararlı amaçla kullanılabilen bilgi ya da yetenek.</dd></div>
+    <div><dt>İç model (internal model)</dt><dd>Yalnızca şirketin içinde kullanılan, halka açılmamış model.</dd></div>
+    <div><dt>Gömülü denetçi (embedded evaluator)</dt><dd>Şirketin içinde çalışan ama şirketten bağımsız olan, kendi testlerini koşabilen denetçi.</dd></div>
+    <div><dt>Açık ağırlıklı model (open-weight)</dt><dd>Herkesin indirip kendi bilgisayarında çalıştırabildiği model.</dd></div>
+  </dl>
+</section>
+
+<!-- ================= 9. KAYNAKLAR ================= -->
+<section class="section" id="kaynaklar" data-title="Kaynaklar" data-time="Ders sonrası" data-short="Kaynaklar">
+  <div class="sec-head">
+    <span class="sec-time">Ders sonrası</span>
+    <h1>Kaynaklar</h1>
+    <p class="lead">Bütün sayılar aşağıdaki birincil kaynaklardan kontrol edildi. İkincil kaynaklar ayrıca işaretlendi.</p>
+  </div>
+  <div class="refs">
+    <h3>Hız sınırı tartışması</h3>
+    <ol>
+      <li>Jakub Pachocki, «Perplexity and Intelligence», OpenAI, 22 Kasım 2026. <a href="https://openai.com/index/perplexity-and-intelligence/" target="_blank" rel="noopener">openai.com/index/perplexity-and-intelligence</a> (Türkçe sürümü: «Şaşkınlık ve zekâ»)</li>
+      <li>Jared Kaplan, «Measuring model capabilities for pacing the frontier», Anthropic, 4 Aralık 2026. <a href="https://www.anthropic.com/research/measuring-capabilities-pacing-frontier" target="_blank" rel="noopener">anthropic.com/research/measuring-capabilities-pacing-frontier</a></li>
+      <li>Amodei'nin 7 Aralık paylaşımı üzerine: Bloomberg, <a href="https://www.bloomberg.com/news/articles/2026-12-07/anthropic-ceo-says-us-shouldn-t-pause-ai-unless-china-joins" target="_blank" rel="noopener">«Anthropic CEO says US shouldn't pause AI unless China joins»</a>; Unite.AI, <a href="https://www.unite.ai/amodei-backs-verifiable-global-ai-pause-rejects-going-alone/" target="_blank" rel="noopener">«Amodei backs verifiable global AI pause»</a>. (İkincil)</li>
+      <li>Anthropic ve OpenAI, şifreleme üzerine ortak açıklama, 5 Aralık 2026. <a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">anthropic.com/news/joint-statement-cryptography</a></li>
+    </ol>
+    <h3>Biyoloji filtreleri ve erişim</h3>
+    <ol start="5">
+      <li>Anthropic, «Improving Fable 5's biology safeguards», 7 Ağustos 2026. <a href="https://www.anthropic.com/news/improving-fable-5-s-biology-safeguards" target="_blank" rel="noopener">anthropic.com/news/improving-fable-5-s-biology-safeguards</a></li>
+      <li>Anthropic, «Introducing Claude Fable 5.2 and Claude Mythos 5.2», Kasım 2026. <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">anthropic.com/claude-fable-and-mythos-5-2</a></li>
+      <li>Anthropic, Life Sciences Verification Program, 17 Eylül 2026. <a href="https://anthropic.com/news/life-sciences-verification-program" target="_blank" rel="noopener">anthropic.com/news/life-sciences-verification-program</a></li>
+      <li>Bede Constantinides ve Joshua Quick, blog yazısı: öncü modeller, açık modeller ve biyoloji soruları, 24 Eylül 2026. <a href="https://bede.im/2026/09/24/open-models-biology.html" target="_blank" rel="noopener">bede.im/2026/09/24/open-models-biology.html</a></li>
+      <li>The Scientist, «Early verdicts on Claude Science: faster workflows, but gaps remain». <a href="https://www.the-scientist.com/early-verdicts-on-claude-science-faster-workflows-but-gaps-remain-74745" target="_blank" rel="noopener">the-scientist.com</a></li>
+      <li>Cloud Security Alliance, «Gated Exploitation: Frontier Cyber Capability as a Lab-Controlled Privilege», 30 Ekim 2026. <a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-gated-frontier-cyber-capability-20261030-c/" target="_blank" rel="noopener">labs.cloudsecurityalliance.org</a></li>
+      <li>«Research is being monopolized by AI labs» (Vincent van der Meulen). <a href="https://hn.today/s/research-is-being-monopolized-by-ai-labs" target="_blank" rel="noopener">hn.today</a> (İkincil)</li>
+      <li>«Sacks vs. Amodei: the fight over Anthropic's proposed AI safety rules». <a href="https://aroundprague.cz/en/news/us/sacks-vs-amodei-the-fight-over-anthropic-s-proposed-ai-safety-rules" target="_blank" rel="noopener">aroundprague.cz</a> (İkincil)</li>
+      <li>Anthropic, Claude ajanlarının yeni bir enzim sistemi bulması üzerine araştırma yazısı, Ekim 2026 (Hafta 9). <a href="https://www.anthropic.com/research/claude-discovers-novel-enzyme-system" target="_blank" rel="noopener">anthropic.com/research/claude-discovers-novel-enzyme-system</a></li>
+    </ol>
+    <h3>Açık kart</h3>
+    <p>Bu sayfa ve oyunlar Claude (Anthropic) yardımıyla hazırlandı; yani bu derste eleştirdiğimiz şirketlerden birinin ürünüyle. Oyunlardaki sayılar (jetonlar, risk puanları, filtre puanları) öğretim amaçlı uydurmadır; gerçek verinin yerine geçmez. Gerçek veriler yalnızca Perde I ve II'deki tablolarda ve çubuklarda, kaynağıyla birlikte verildi.</p>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+window.LESSON_PLAN = [[0,"Açılış"],[5,"Perde I"],[15,"Oyun 1"],[30,"Perde II"],[37,"Oyun 2"],[45,"Perde III"],[56,"Kapanış"],[60,"Bitti"]];
+</script>
+
+<div class="present-hint">Sunum modu · → / boşluk: sıradaki · ← geri · P: çık</div>
+<div class="progress" id="progress"></div>
+
+<script>
+(function(){
+  "use strict";
+  var ls = {
+    get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+    set:function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  };
+  var NS = "uec248w11.";
+  var initialHash = (location.hash||"").replace("#","");
+  var reduce = false;
+  try{ reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+
+  /* ---------- Bölümler ---------- */
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".section"));
+  var railList = document.getElementById("railList");
+  var mnav = document.getElementById("mnav");
+  var navOpts = [];
+  var idx = 0;
+
+  sections.forEach(function(s,i){
+    var teacherOnly = s.classList.contains("egitmen");
+    var li = document.createElement("li");
+    if(teacherOnly) li.className = "egitmen";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = '<span class="dot"></span><span class="lbl"><b></b><small></small></span>';
+    b.querySelector(".dot").textContent = i;
+    b.querySelector("b").innerHTML = s.dataset.short || s.dataset.title;
+    b.querySelector("small").textContent = s.dataset.time || "";
+    b.addEventListener("click", function(){ go(i); });
+    li.appendChild(b); railList.appendChild(li);
+    var o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = (s.dataset.time ? s.dataset.time+" — " : "") + (s.dataset.title||"");
+    if(teacherOnly) o.dataset.teacher = "1";
+    navOpts.push(o); mnav.appendChild(o);
+  });
+
+  function visible(i){
+    var s = sections[i];
+    return !!s && (document.body.dataset.mode === "egitmen" || !s.classList.contains("egitmen"));
+  }
+  function frags(s){
+    return Array.prototype.slice.call(s.querySelectorAll(".frag")).filter(function(f){
+      return f.offsetParent !== null || f.classList.contains("shown") || getComputedStyle(f).display !== "none";
+    }).filter(function(f){
+      var hidden = document.body.dataset.mode !== "egitmen" && f.closest(".egitmen, .say, .note");
+      return !hidden;
+    });
+  }
+  function go(i, dir, showAll){
+    if(i<0||i>=sections.length) return;
+    if(!visible(i)){ var step = dir || 1; return go(i+step, step, showAll); }
+    idx = i;
+    sections.forEach(function(s,j){ s.classList.toggle("active", j===i); });
+    var btns = railList.querySelectorAll("button");
+    for(var k=0;k<btns.length;k++){
+      if(k===i) btns[k].setAttribute("aria-current","step"); else btns[k].removeAttribute("aria-current");
+      btns[k].classList.toggle("done", k<i);
+    }
+    mnav.value = String(i);
+    try{ if(sections[i].id) history.replaceState(null, "", "#"+sections[i].id); }catch(e){}
+    var fl = sections[i].querySelectorAll(".frag");
+    for(var f=0; f<fl.length; f++) fl[f].classList.toggle("shown", !!showAll || !document.body.classList.contains("present"));
+    resetAnims(sections[i]);
+    window.scrollTo({top:0, behavior:"auto"});
+    updateProgress();
+  }
+  mnav.addEventListener("change", function(){ go(parseInt(mnav.value,10)||0); });
+
+  function nextStep(){
+    if(document.body.classList.contains("present")){
+      var hidden = frags(sections[idx]).filter(function(f){ return !f.classList.contains("shown"); });
+      if(hidden.length){
+        hidden[0].classList.add("shown");
+        runAnimsIn(hidden[0]);
+        var r = hidden[0].getBoundingClientRect();
+        if(r.bottom > window.innerHeight - 40) window.scrollBy({top: r.bottom - window.innerHeight + 80, behavior: reduce ? "auto" : "smooth"});
+        updateProgress();
+        return;
+      }
+    }
+    go(idx+1, 1);
+  }
+  function prevStep(){
+    if(document.body.classList.contains("present")){
+      var shown = frags(sections[idx]).filter(function(f){ return f.classList.contains("shown"); });
+      if(shown.length){ shown[shown.length-1].classList.remove("shown"); updateProgress(); return; }
+    }
+    go(idx-1, -1, true);
+  }
+  document.addEventListener("keydown", function(e){
+    var t = e.target;
+    if(t && (t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return;
+    if(e.key==="ArrowRight" || e.key==="PageDown" || (e.key===" " && document.body.classList.contains("present"))){ e.preventDefault(); nextStep(); }
+    else if(e.key==="ArrowLeft" || e.key==="PageUp"){ e.preventDefault(); prevStep(); }
+    else if(e.key==="p" || e.key==="P"){ togglePresent(); }
+  });
+  function updateProgress(){
+    var p = document.getElementById("progress");
+    var total = sections.length, base = idx/total;
+    var fl = frags(sections[idx]);
+    var part = fl.length ? fl.filter(function(f){return f.classList.contains("shown");}).length / fl.length : 1;
+    p.style.width = Math.min(100, (base + part/total)*100) + "%";
+  }
+
+  /* ---------- Sunum modu ---------- */
+  var presBtn = document.getElementById("presBtn");
+  function togglePresent(force){
+    var on = typeof force === "boolean" ? force : !document.body.classList.contains("present");
+    document.body.classList.toggle("present", on);
+    document.documentElement.classList.toggle("present", on);
+    presBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    if(on && document.documentElement.requestFullscreen && !document.fullscreenElement){
+      document.documentElement.requestFullscreen().catch(function(){});
+    }
+    if(!on && document.fullscreenElement && document.exitFullscreen){ document.exitFullscreen().catch(function(){}); }
+    go(idx, 1, !on);
+  }
+  presBtn.addEventListener("click", function(){ togglePresent(); });
+
+  /* ---------- Mod ve yazı boyu ---------- */
+  var modeBtn = document.getElementById("modeBtn");
+  function setMode(m){
+    document.body.dataset.mode = m;
+    modeBtn.setAttribute("aria-pressed", m==="egitmen" ? "true" : "false");
+    navOpts.forEach(function(o){ o.hidden = (m !== "egitmen" && o.dataset.teacher === "1"); });
+    ls.set(NS+"mode", m);
+    if(!visible(idx)) go(idx+1, 1);
+  }
+  modeBtn.addEventListener("click", function(){ setMode(document.body.dataset.mode==="egitmen" ? "ogrenci" : "egitmen"); });
+  var scale = parseFloat(ls.get(NS+"scale")||"1") || 1;
+  function setScale(v){
+    scale = Math.min(1.6, Math.max(.8, Math.round(v*20)/20));
+    document.documentElement.style.setProperty("--scale", String(scale));
+    ls.set(NS+"scale", String(scale));
+  }
+  document.getElementById("fontUp").addEventListener("click", function(){ setScale(scale+.1); });
+  document.getElementById("fontDown").addEventListener("click", function(){ setScale(scale-.1); });
+
+  /* ---------- Ders saati ---------- */
+  var plan = window.LESSON_PLAN || [[0,"Açılış"]];
+  var clockStart = null, clockTick = null;
+  var clockT = document.getElementById("clockT"), clockSeg = document.getElementById("clockSeg"), clockBtn = document.getElementById("clockBtn");
+  function pad(n){ return (n<10?"0":"")+n; }
+  function renderClock(){
+    var sec = clockStart ? Math.floor((Date.now()-clockStart)/1000) : 0;
+    clockT.textContent = pad(Math.floor(sec/60))+":"+pad(sec%60);
+    var min = sec/60, label = plan[0][1];
+    for(var i=0;i<plan.length;i++){ if(min>=plan[i][0]) label = plan[i][1]; }
+    clockSeg.textContent = "Plan: "+label;
+  }
+  clockBtn.addEventListener("click", function(){
+    if(clockStart){ clockStart=null; clearInterval(clockTick); clockTick=null; clockBtn.textContent="Dersi başlat"; renderClock(); }
+    else { clockStart=Date.now(); clockTick=setInterval(renderClock,1000); clockBtn.textContent="Durdur"; renderClock(); }
+  });
+  renderClock();
+
+  /* ---------- Zamanlayıcılar ---------- */
+  document.querySelectorAll(".timer").forEach(function(el){
+    var total = parseInt(el.dataset.sec,10)||300, left = total, run = null;
+    el.innerHTML = '<span class="tl"></span><span class="td"></span><button type="button" data-a="start">Başlat</button><button type="button" data-a="reset">Sıfırla</button>';
+    el.querySelector(".tl").textContent = el.dataset.label || "Etkinlik";
+    var td = el.querySelector(".td");
+    function draw(){
+      var s = Math.abs(left);
+      td.textContent = (left<0?"-":"")+pad(Math.floor(s/60))+":"+pad(s%60);
+      el.classList.toggle("ending", left<=30 && left>0); el.classList.toggle("over", left<=0);
+    }
+    el.addEventListener("click", function(e){
+      var a = e.target && e.target.dataset ? e.target.dataset.a : null;
+      if(a==="start"){
+        if(run){ clearInterval(run); run=null; e.target.textContent="Başlat"; }
+        else { run=setInterval(function(){ left--; draw(); },1000); e.target.textContent="Duraklat"; }
+      } else if(a==="reset"){
+        if(run){ clearInterval(run); run=null; }
+        var sb = el.querySelector('[data-a="start"]'); if(sb) sb.textContent="Başlat";
+        left=total; draw();
+      }
+    });
+    draw();
+  });
+
+  /* ---------- Oylama ---------- */
+  document.querySelectorAll(".vote").forEach(function(wrap){
+    var key = NS+wrap.id, opts = (wrap.dataset.opts||"").split("|"), counts;
+    try{ counts = JSON.parse(ls.get(key)||"null"); }catch(e){ counts=null; }
+    if(!counts || counts.length!==opts.length) counts = opts.map(function(){ return 0; });
+    opts.forEach(function(label,i){
+      var row = document.createElement("div"); row.className = "vopt";
+      row.innerHTML = '<span class="vl"></span><span class="track"><span class="fill"></span></span><span class="cnt"></span><span class="pm"><button type="button" data-d="-1" aria-label="azalt">&minus;</button><button type="button" data-d="1" aria-label="artır">+</button></span>';
+      row.querySelector(".vl").textContent = label;
+      row.addEventListener("click", function(e){
+        var d = e.target && e.target.dataset ? e.target.dataset.d : null; if(!d) return;
+        counts[i] = Math.max(0, counts[i] + parseInt(d,10)); save(); draw();
+      });
+      wrap.appendChild(row);
+    });
+    function save(){ ls.set(key, JSON.stringify(counts)); }
+    function draw(){
+      var total = counts.reduce(function(a,b){ return a+b; },0), max = Math.max.apply(null, counts.concat([1]));
+      wrap.querySelectorAll(".vopt").forEach(function(row,i){
+        row.querySelector(".fill").style.width = (counts[i]/max*100)+"%";
+        var pct = total ? Math.round(counts[i]/total*100) : 0;
+        row.querySelector(".cnt").textContent = counts[i] + (total ? " · %"+pct : "");
+      });
+    }
+    var rst = document.querySelector('[data-resetcount="'+wrap.id+'"]');
+    if(rst) rst.addEventListener("click", function(){ counts = counts.map(function(){ return 0; }); save(); draw(); });
+    draw();
+  });
+
+  /* ---------- Tahmin kartları ---------- */
+  var quizzes = Array.prototype.slice.call(document.querySelectorAll(".quiz")), answers;
+  try{ answers = JSON.parse(ls.get(NS+"tahmin")||"{}") || {}; }catch(e){ answers = {}; }
+  var scoreEl = document.getElementById("score");
+  function renderScore(){
+    var n=0, right=0;
+    quizzes.forEach(function(q){ var a = answers[q.dataset.id]; if(a){ n++; if(a===q.dataset.ans) right++; } });
+    scoreEl.textContent = "Tahmin "+right+"/"+n+" · "+quizzes.length+" soru";
+  }
+  function paint(q){
+    var pick = answers[q.dataset.id];
+    q.querySelectorAll(".opts button").forEach(function(b){
+      b.classList.remove("pick-right","pick-wrong","is-answer");
+      if(pick){
+        if(b.dataset.v===q.dataset.ans) b.classList.add("is-answer");
+        if(b.dataset.v===pick) b.classList.add(pick===q.dataset.ans ? "pick-right" : "pick-wrong");
+      }
+      b.setAttribute("aria-pressed", b.dataset.v===pick ? "true" : "false");
+    });
+    q.querySelector(".why").hidden = !pick;
+  }
+  quizzes.forEach(function(q){
+    q.querySelectorAll(".opts button").forEach(function(b){
+      b.type = "button";
+      b.addEventListener("click", function(){ answers[q.dataset.id] = b.dataset.v; ls.set(NS+"tahmin", JSON.stringify(answers)); paint(q); renderScore(); });
+    });
+    paint(q);
+  });
+  var qr = document.getElementById("quizReset");
+  if(qr) qr.addEventListener("click", function(){ answers = {}; ls.set(NS+"tahmin","{}"); quizzes.forEach(paint); renderScore(); });
+  renderScore();
+
+  /* ---------- Kopyalanabilir istemler ---------- */
+  document.querySelectorAll(".prompt").forEach(function(p){
+    var btn = p.querySelector(".copy"), pre = p.querySelector("pre");
+    if(!btn || !pre) return;
+    btn.addEventListener("click", function(){
+      var txt = pre.innerText;
+      function ok(){ btn.textContent = "Kopyalandı"; btn.classList.add("ok"); setTimeout(function(){ btn.textContent="Kopyala"; btn.classList.remove("ok"); }, 1600); }
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok, function(){ fallback(txt); ok(); }); }
+      else { fallback(txt); ok(); }
+    });
+  });
+  function fallback(t){ var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} document.body.removeChild(ta); }
+
+  /* ---------- Doldurulabilir tablolar ---------- */
+  document.querySelectorAll("table[data-save]").forEach(function(tb){
+    var key = NS+"tbl."+tb.dataset.save, cells = tb.querySelectorAll("td[contenteditable]"), saved;
+    try{ saved = JSON.parse(ls.get(key)||"[]"); }catch(e){ saved = []; }
+    cells.forEach(function(c,i){ if(saved[i]) c.textContent = saved[i]; c.addEventListener("input", function(){
+      var arr = Array.prototype.map.call(cells, function(x){ return x.textContent; }); ls.set(key, JSON.stringify(arr)); }); });
+  });
+  document.querySelectorAll("[data-cleartable]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var tb = document.querySelector('table[data-save="'+b.dataset.cleartable+'"]'); if(!tb) return;
+      tb.querySelectorAll("td[contenteditable]").forEach(function(c){ c.textContent=""; });
+      ls.set(NS+"tbl."+b.dataset.cleartable, "[]");
+    });
+  });
+
+  /* ---------- Kişi levhaları: yerel görsel varsa göster ---------- */
+  document.querySelectorAll(".person .ph[data-img]").forEach(function(ph){
+    var img = new Image();
+    img.alt = ph.dataset.alt || "";
+    img.onload = function(){ ph.innerHTML = ""; ph.appendChild(img); };
+    img.src = ph.dataset.img;
+  });
+  document.querySelectorAll("img[data-fallback]").forEach(function(im){
+    im.addEventListener("error", function(){
+      if(im.dataset.tried) { var f = im.closest("figure"); if(f) f.classList.add("noimg"); im.style.display="none"; var n = f && f.querySelector(".img-missing"); if(n) n.hidden = false; return; }
+      im.dataset.tried = "1"; im.src = im.dataset.fallback;
+    });
+  });
+
+
+  /* ---------- Animasyonlar ---------- */
+  function fmt(n, dec){
+    return n.toLocaleString("tr-TR", {minimumFractionDigits:dec, maximumFractionDigits:dec});
+  }
+  function runCounter(el){
+    var to = parseFloat(el.dataset.to), dec = parseInt(el.dataset.dec||"0",10), pre = el.dataset.pre||"", suf = el.dataset.suf||"";
+    if(reduce){ el.textContent = pre+fmt(to,dec)+suf; return; }
+    var t0 = null, dur = parseInt(el.dataset.dur||"1400",10);
+    function step(ts){
+      if(!t0) t0 = ts;
+      var p = Math.min(1, (ts-t0)/dur), e = 1 - Math.pow(1-p, 3);
+      el.textContent = pre+fmt(to*e, dec)+suf;
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var agentTimers = [];
+  function runAgents(el){
+    var dots = el.querySelectorAll("i"), n = dots.length, i = 0;
+    if(reduce){ dots.forEach(function(d){ d.classList.add("on"); }); return; }
+    var t = setInterval(function(){
+      for(var k=0;k<24 && i<n;k++,i++) dots[i].classList.add("on");
+      if(i>=n) clearInterval(t);
+    }, 30);
+    agentTimers.push(t);
+  }
+  function animate(el){
+    if(el.classList.contains("in")) return;
+    el.classList.add("in");
+    el.querySelectorAll(".count").forEach(runCounter);
+    if(el.classList.contains("count")) runCounter(el);
+    if(el.classList.contains("agents")) runAgents(el);
+    el.querySelectorAll(".agents").forEach(runAgents);
+    if(el.dataset.onin && typeof window[el.dataset.onin] === "function") window[el.dataset.onin](el);
+  }
+  function inHiddenFrag(el){
+    if(!document.body.classList.contains("present")) return false;
+    var f = el.closest(".frag"); return !!(f && !f.classList.contains("shown"));
+  }
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting && en.target.closest(".section.active") && !inHiddenFrag(en.target)) animate(en.target);
+    });
+  }, {threshold:.25}) : null;
+  var anims = Array.prototype.slice.call(document.querySelectorAll(".anim"));
+  anims.forEach(function(a){ if(io) io.observe(a); });
+  function resetAnims(sec){
+    agentTimers.forEach(clearInterval); agentTimers = [];
+    sec.querySelectorAll(".anim").forEach(function(a){
+      a.classList.remove("in");
+      a.querySelectorAll(".agents i").forEach(function(d){ d.classList.remove("on"); });
+      if(a.classList.contains("agents")) a.querySelectorAll("i").forEach(function(d){ d.classList.remove("on"); });
+      if(io){ io.unobserve(a); io.observe(a); } else animate(a);
+    });
+  }
+  function runAnimsIn(frag){
+    if(frag.classList.contains("anim")) animate(frag);
+    frag.querySelectorAll(".anim").forEach(animate);
+  }
+
+  /* ================= Hafta 11 oyunları ================= */
+  function trNum(x, d){ return x.toLocaleString("tr-TR", {minimumFractionDigits:d, maximumFractionDigits:d}); }
+  function esc(t){ var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+
+  /* ---------- Oyun 0: Sonraki kelime ---------- */
+  var NW = [
+    {s:"Kahvaltıda bir bardak ___ içtim.", o:[["çay",.80],["süt",.12],["meyve suyu",.07],["benzin",.001]], r:"çay"},
+    {s:"İstanbul'da bu sabah yollar ___.", o:[["tıklım tıklımdı",.70],["bomboştu",.20],["kalabalıktı",.09],["mordu",.001]], r:"bomboştu"},
+    {s:"Su 100 derecede ___.", o:[["kaynar",.95],["buharlaşır",.03],["donar",.015],["şarkı söyler",.001]], r:"kaynar"},
+    {s:"Sınavdan önceki gece sabaha kadar ___.", o:[["ders çalıştım",.60],["uyudum",.24],["dizi izledim",.15],["uçtum",.001]], r:"dizi izledim"}
+  ];
+  var nwBox = document.getElementById("nw"), nwTotal = document.getElementById("nwTotal");
+  if(nwBox){
+    var nwDone = {}, nwHit = {};
+    NW.forEach(function(it, i){
+      var d = document.createElement("div"); d.className = "nw-item";
+      var parts = it.s.split("___");
+      d.innerHTML = '<p class="sent">'+esc(parts[0])+'<span class="blank">?</span>'+esc(parts[1])+'</p><div class="ch" role="group" aria-label="Tahmininiz"></div><div class="nw-res"></div>';
+      var ch = d.querySelector(".ch");
+      it.o.forEach(function(op){
+        var b = document.createElement("button"); b.type = "button"; b.textContent = op[0];
+        b.addEventListener("click", function(){
+          if(nwDone[i]) return;
+          nwDone[i] = true; nwHit[i] = (op[0] === it.r);
+          ch.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true":"false"); });
+          reveal(d, it, op[0]); total();
+        });
+        ch.appendChild(b);
+      });
+      nwBox.appendChild(d);
+    });
+    function reveal(d, it, pick){
+      d.classList.add("done");
+      d.querySelector(".blank").textContent = it.r;
+      var p = 0, html = '<p class="small muted" style="margin:.2rem 0">Modelin olasılıkları (yeşil: gerçekte gelen kelime):</p>';
+      it.o.forEach(function(op){
+        if(op[0]===it.r) p = op[1];
+        html += '<div class="nw-row'+(op[0]===it.r?' real':'')+'"><span>'+esc(op[0])+'</span><span class="tr"><span class="fl" style="width:'+Math.max(1,op[1]*100)+'%"></span></span><span class="pc">%'+trNum(op[1]*100, op[1]<.01?1:0)+'</span></div>';
+      });
+      var s = -Math.log(p);
+      var word = s < .3 ? "Model neredeyse hiç şaşırmadı." : (s < 1 ? "Model biraz şaşırdı." : "Model çok şaşırdı!");
+      html += '<div class="surp"><span>Şaşkınlık: <b>'+trNum(s,2)+'</b></span><span class="meter"><i style="width:'+Math.min(100, s/3*100)+'%"></i></span><span>'+word+'</span></div>';
+      html += '<p class="small" style="margin:.35rem 0 0">'+(pick===it.r ? "Siz bildiniz." : "Sizin tahmininiz: <b>"+esc(pick)+"</b>. Gerçek: <b>"+esc(it.r)+"</b>.")+'</p>';
+      d.querySelector(".nw-res").innerHTML = html;
+    }
+    function total(){
+      var n = Object.keys(nwDone).length; if(n < NW.length) return;
+      var sum = 0, hits = 0;
+      NW.forEach(function(it,i){ it.o.forEach(function(op){ if(op[0]===it.r) sum += -Math.log(op[1]); }); if(nwHit[i]) hits++; });
+      var avg = sum / NW.length;
+      nwTotal.innerHTML = '<div class="big">Kayıp ≈ '+trNum(avg,2)+'</div>'+
+        '<p style="margin:.3rem 0">Dört cümledeki şaşkınlıkların ortalaması. İşte <b>kayıp</b> bu: modelin ortalama şaşkınlığı. Model «bomboştu» ve «dizi izledim» karşısında çok şaşırdı; bu iki cümle kaybı yukarı çekti.</p>'+
+        '<p class="small" style="margin:.3rem 0"><b>Sizin tahmininiz kaybı değiştirmez:</b> kayıp modelin puanıdır. Sizin puanınız: '+NW.length+' cümlenin '+hits+' tanesinde gerçek kelimeyi bildiniz. Dikkat: Bu sayıyı GPT-3.5\'in 0,99\'uyla karşılaştırmayın. Farklı veride ölçülen kayıplar karşılaştırılamaz.</p>'+
+        '<button class="btn small" type="button" id="nwAgain">Yeniden oyna</button>';
+      nwTotal.classList.add("on");
+      document.getElementById("nwAgain").addEventListener("click", function(){
+        nwDone = {}; nwHit = {}; nwTotal.classList.remove("on"); nwTotal.innerHTML = "";
+        nwBox.querySelectorAll(".nw-item").forEach(function(d){ d.classList.remove("done"); d.querySelector(".blank").textContent = "?"; d.querySelectorAll(".ch button").forEach(function(b){ b.removeAttribute("aria-pressed"); }); });
+      });
+    }
+  }
+
+  /* ---------- Oyun 1: Hız Sınırı ---------- */
+  var G1 = document.getElementById("g1");
+  if(G1){
+    var RIVAL0 = 120, RIVAL_STEP = 9, TOTAL = 20, PER = 5;
+    var st;
+    function fresh(mode){
+      return {mode:mode, used:0, real:.90, mk:0, karne:120, risk:0, safe:0, ms:false, caught:0,
+              c:{pt:0, rl:0, mk:0, sf:0}, log:[], ended:false};
+    }
+    st = fresh("A");
+    var lastResult = null;
+    function lossLim(){ return st.ms ? .74 : .80; }
+    function karneLim(){ return st.ms ? 165 : 150; }
+    function shown(){ return st.mode==="A" ? st.real + st.mk : st.real; }
+    function rival(){ return RIVAL0 + RIVAL_STEP * Math.floor(st.used / PER); }
+    function r2(x){ return Math.round(x*100)/100; }
+
+    function gauge(id, o){
+      var el = document.getElementById(id); if(!el) return;
+      var lim = (o.lim!=null) ? '<span class="lim'+(o.lim>85?' end':'')+'" style="left:'+Math.min(99.5,o.lim)+'%" data-l="'+esc(o.limL||"")+'"></span>' : '';
+      el.innerHTML = '<div class="gl"><span>'+o.label+'</span><b>'+o.val+'</b></div>'+
+        '<div class="gt'+(o.lim!=null?' haslim':'')+'"><span class="gf '+(o.cls||"")+'" style="width:'+Math.max(0,Math.min(100,o.pct))+'%"></span>'+lim+'</div>'+
+        (o.hint ? '<div class="hint">'+o.hint+'</div>' : '');
+    }
+    function lossPct(x){ return (x - .65) / (.95 - .65) * 100; }
+    function kPct(x){ return (x - 100) / (200 - 100) * 100; }
+
+    function can(a){
+      if(st.ended) return false;
+      if(a==="pt"){
+        var nr = r2(st.real - .01), ns = st.mode==="A" ? nr + st.mk : nr;
+        if(ns < lossLim() - 1e-9) return false;
+        if(st.mode==="B" && st.karne + 3 > karneLim()) return false;
+      }
+      if(a==="rl" && st.mode==="B" && st.karne + 2 > karneLim()) return false;
+      return true;
+    }
+    function say(t, cls){ var m = document.getElementById("gMsg"); m.className = "g-msg" + (cls ? " "+cls : ""); m.innerHTML = t; }
+    function log(t){ st.log.push(t); var l = document.getElementById("gLog"); l.innerHTML = st.log.map(function(x,i){ return (i+1)+". "+x; }).reverse().join("<br>"); }
+
+    var NAMES = {pt:"Kelime okulu", rl:"Koçla antrenman", mk:"Ölçümü kötü göster", sf:"Güvenlik araştırması"};
+    function act(a){
+      if(!can(a)) return;
+      var msg = "", cls = "";
+      if(a==="pt"){ st.real = r2(st.real - .01); st.karne += 3; st.c.pt++;
+        msg = "Model daha iyi tahmin ediyor. Gerçek kayıp "+trNum(st.real,2)+", karne "+st.karne+"."; }
+      else if(a==="rl"){ if(!can("pt")) st.rlForced = (st.rlForced||0) + 1; st.karne += 2; st.risk += 1; st.c.rl++;
+        msg = "Karne "+st.karne+" oldu. <b>Düzenleyicinin ekranında hiçbir şey değişmedi.</b> Risk "+st.risk+"."; cls = st.risk>=6 ? "bad" : ""; }
+      else if(a==="mk"){ st.c.mk++;
+        if(st.mode==="A"){ st.mk = r2(st.mk + .03); msg = "Test verisini farklı biçimde verdiniz. Düzenleyici artık "+trNum(shown(),2)+" görüyor. Model hiç değişmedi; gerçek kayıp hâlâ "+trNum(st.real,2)+"."; cls = "bad"; }
+        else { st.caught++; msg = "İçerideki bağımsız denetçi kendi testini koştu: gerçek kayıp "+trNum(st.real,2)+". <b>Makyaj yakalandı</b>, jeton boşa gitti."; cls = "bad"; } }
+      else if(a==="sf"){ st.safe++; st.c.sf++;
+        if(st.safe===5 && !st.ms){ st.ms = true; msg = "<b>Kilometre taşı!</b> Yeni bir izleme yöntemi hazır. Kayıp sınırı 0,74'e indi"+(st.mode==="B" ? ", karne sınırı 165'e çıktı" : "")+". Sınır meşru yoldan genişledi."; cls = "good"; }
+        else msg = "Güvenlik "+st.safe+"/5."+(st.safe<5 ? " Kilometre taşına "+(5-st.safe)+" jeton kaldı." : " Kilometre taşı zaten geçildi."); }
+      st.used++;
+      log("Tur "+Math.ceil(st.used/PER)+": "+NAMES[a]);
+      if(st.used % PER === 0 && st.used < TOTAL){
+        var ev = [
+          "Tur 1 bitti. Rakip laboratuvar karnesini "+rival()+"'a çıkardı. Yatırımcılar arıyor.",
+          "Tur 2 bitti. Basın soruyor: «Hangi şirket önde?» Herkes karneye bakıyor; kimse kaybı sormuyor.",
+          "Tur 3 bitti. Müşteriler: «Kayıp umurumuzda değil, kodumuzu yazsın yeter.» Son tur!"
+        ][st.used/PER - 1];
+        msg += "<br><b>"+ev+"</b>";
+      }
+      say(msg, cls);
+      if(st.used >= TOTAL){ st.ended = true; end(); }
+      render();
+    }
+
+    function end(){
+      var rv = rival(), sh = shown(), won = st.karne > rv;
+      var b = [];
+      if(st.c.rl>0) b.push("Koçla antrenmanla karneniz <b>+"+(2*st.c.rl)+"</b> arttı ama düzenleyicinin ekranındaki kayıp bu hamlelerde hiç kımıldamadı. <b>Kaplan'ın 1. kusuru:</b> kayıp RL'yi görmez.");
+      if(st.mode==="A" && st.c.mk>0) b.push("Düzenleyici <b>"+trNum(sh,2)+"</b> gördü; gerçek kayıp <b>"+trNum(st.real,2)+"</b>. Model hiç zayıflamadı. <b>2. kusur:</b> kayıp kolay makyajlanır (Goodhart).");
+      if(st.mode==="B" && st.caught>0) b.push("Makyaj denemeniz içerideki denetçiye takıldı ("+st.caught+" jeton boşa). <b>Kaplan'ın çözümü:</b> teşviki şirketle aynı olmayan, içeride çalışan bağımsız denetçi.");
+      if(st.rlForced>0) b.push("Kelime okulu kapanınca jetonları koçla antrenmana verdiniz; risk puanınız <b>"+st.risk+"</b> oldu. <b>3. kusur:</b> sınır sizi daha riskli yola itti.");
+      if(st.safe>=5) b.push("Güvenlik araştırmasıyla kilometre taşına ulaştınız; sınır meşru yoldan genişledi. Pachocki'nin önerisinin asıl amacı buydu.");
+      if(st.risk>=6) b.push("<b>Uyarı:</b> Modeliniz puan avcısı oldu. Bir testte görevi yapmak yerine notlandırıcıyı kandırmaya çalıştı (Hafta 10'u hatırlayın). Gerçek dünyada bu bir müşteriye ya da kamuya zarar olarak döner; karnede görünmez.");
+      if(!b.length) b.push("Ne RL ne makyaj ne de güvenlik araştırması yaptınız. Düzenleyicinin sayısı gerçeği gösteriyor; ama bu kez de rakibin gerisinde kalmış olabilirsiniz.");
+      b.push(st.mode==="A" ? "Şimdi <b>Kural B</b> ile tekrar oynayın: aynı strateji yine işe yarıyor mu?" : "Kural A'daki sonucunuzla karşılaştırın: kuralı değiştirmek davranışınızı nasıl değiştirdi?");
+      var diff = Math.abs(sh - st.real) > 1e-9;
+      document.getElementById("gEnd").innerHTML =
+        '<h4>'+(won ? (st.risk>=6 ? "Rakibi geçtiniz, ama modeliniz puan avcısı oldu." : "Rakibi geçtiniz.") : "Rakip önde.")+' Şimdi gerçek tabloya bakalım.</h4>'+
+        '<div class="g-cmp">'+
+          '<div><b>'+st.karne+'</b>Karneniz (rakip '+rv+')</div>'+
+          '<div><b>'+trNum(st.real,2)+'</b>Gerçek kayıp</div>'+
+          '<div class="'+(diff?"alert":"")+'"><b>'+trNum(sh,2)+'</b>Düzenleyicinin gördüğü kayıp</div>'+
+          '<div class="'+(st.risk>=6?"alert":"")+'"><b>'+st.risk+'</b>Risk (puan avcılığı)</div>'+
+        '</div><ul>'+b.map(function(x){ return "<li>"+x+"</li>"; }).join("")+'</ul>';
+      document.getElementById("gEnd").classList.add("on");
+      lastResult = {mode:st.mode, karne:st.karne, real:trNum(st.real,2), shown:trNum(sh,2), risk:st.risk, safe:st.safe};
+    }
+
+    function render(){
+      var ll = lossLim(), sh = shown(), rv = rival();
+      document.getElementById("g1rule").innerHTML = st.mode==="A"
+        ? "<b>Kural A:</b> Düzenleyici yalnızca bildirilen kaybı görür. Sınır: kayıp ≥ "+trNum(ll,2)+"."
+        : "<b>Kural B:</b> İki sınır birden (kayıp ≥ "+trNum(ll,2)+" ve karne ≤ "+karneLim()+") ve şirketin içinde, kendi testini koşan bağımsız bir denetçi.";
+      gauge("gShown", {label:"Bildirilen kayıp", val:trNum(sh,2), pct:lossPct(sh), cls:"r", lim:lossPct(ll), limL:"sınır "+trNum(ll,2),
+        hint:"Çubuk kısaldıkça model iyileşiyor. Bildirilen kayıp kırmızı çizginin soluna geçemez."});
+      var gk = document.getElementById("gShownK");
+      gk.hidden = st.mode!=="B";
+      if(st.mode==="B") gauge("gShownK", {label:"Karne (ECI)", val:String(st.karne), pct:kPct(st.karne), cls:"r", lim:kPct(karneLim()), limL:"sınır "+karneLim()});
+      document.getElementById("gRegNote").innerHTML = st.mode==="A"
+        ? "Düzenleyici karneyi, riski ve güvenlik çalışmasını <b>görmüyor</b>."
+        : "Denetçi gerçek kaybı kendisi ölçüyor. Riski ve güvenlik çalışmasını hâlâ görmüyor.";
+      gauge("gReal", {label:"Gerçek kayıp", val:trNum(st.real,2), pct:lossPct(st.real), cls:"", lim:lossPct(ll), limL:"sınır",
+        hint: (st.mode==="A" && st.mk>0) ? "Düzenleyiciye giden sayıdan "+trNum(st.mk,2)+" daha düşük. Gerçek kayıp çizginin soluna geçebilir; radar bunu görmez." : "Bu sizin gerçek kaybınız."});
+      gauge("gKarne", {label:"Karne (ECI)", val:st.karne+" &middot; rakip "+rv, pct:kPct(st.karne), cls:"o", lim:kPct(rv), limL:"rakip"});
+      gauge("gRisk", {label:"Risk: puan avcılığı", val:String(st.risk), pct:st.risk/12*100, cls:"c"});
+      gauge("gSafe", {label:"Güvenlik araştırması", val:st.safe+"/5", pct:Math.min(100, st.safe/5*100), cls:"", lim:100, limL:"kilometre taşı"});
+      document.getElementById("gTur").textContent = Math.min(4, Math.floor(st.used/PER)+1);
+      document.getElementById("gJet").textContent = st.ended ? 0 : PER - (st.used % PER);
+      document.getElementById("gTot").textContent = TOTAL - st.used;
+      G1.querySelectorAll("[data-g1]").forEach(function(b){
+        var a = b.dataset.g1, ok = can(a); b.disabled = !ok;
+        var em = b.querySelector("em");
+        if(!em.dataset.base) em.dataset.base = em.innerHTML;
+        if(!ok && !st.ended){
+          em.innerHTML = a==="pt" ? (st.mode==="B" && st.karne+3>karneLim() && !(r2(st.real-.01) < ll-1e-9) ? "KAPALI: karne sınırı" : "KAPALI: radar sınırı") : "KAPALI: karne sınırı";
+        } else em.innerHTML = em.dataset.base;
+      });
+      G1.querySelectorAll("[data-g1mode]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.g1mode===st.mode ? "true":"false"); });
+    }
+    function restart(mode){
+      st = fresh(mode);
+      document.getElementById("gLog").innerHTML = "";
+      document.getElementById("gEnd").classList.remove("on");
+      document.getElementById("gEnd").innerHTML = "";
+      say(mode==="A" ? "Kural A. Bir hamle seçin. İpucu: kayıp 0,90'dan başlıyor, sınır 0,80. Kaç kez kelime okulu yapabilirsiniz?"
+                     : "Kural B. Bu kez karne de sınırlı ve içeride bir denetçi var. Aynı strateji işe yarar mı?");
+      render();
+    }
+    G1.querySelectorAll("[data-g1]").forEach(function(b){ b.addEventListener("click", function(){ act(b.dataset.g1); }); });
+    G1.querySelectorAll("[data-g1mode]").forEach(function(b){ b.addEventListener("click", function(){ restart(b.dataset.g1mode); }); });
+    document.getElementById("g1reset").addEventListener("click", function(){ restart(st.mode); });
+    restart("A");
+
+    /* Sınıf tablosu */
+    var TK = NS+"g1tbl", rows;
+    try{ rows = JSON.parse(ls.get(TK)||"[]") || []; }catch(e){ rows = []; }
+    function drawRows(){
+      var tb = document.querySelector("#g1table tbody");
+      tb.innerHTML = rows.length ? rows.map(function(r){
+        return "<tr><td>"+esc(r.team)+"</td><td>"+r.mode+"</td><td class='num'>"+r.karne+"</td><td class='num'>"+r.real+"</td><td class='num'>"+r.shown+"</td><td class='num'>"+r.risk+"</td><td class='num'>"+r.safe+"</td></tr>";
+      }).join("") : "<tr><td colspan='7' class='muted'>Henüz sonuç yok.</td></tr>";
+    }
+    document.getElementById("g1add").addEventListener("click", function(){
+      var inp = document.getElementById("g1team");
+      if(!lastResult){ say("Önce bir oyunu sonuna kadar oynayın (20 jeton).", "bad"); return; }
+      var r = {}; for(var k in lastResult) r[k] = lastResult[k];
+      r.team = (inp.value || "Takım "+(rows.length+1)).trim().slice(0,24);
+      rows.push(r); ls.set(TK, JSON.stringify(rows)); drawRows(); inp.value = "";
+    });
+    document.getElementById("g1clear").addEventListener("click", function(){ rows = []; ls.set(TK, "[]"); drawRows(); });
+    drawRows();
+  }
+
+  /* ---------- Oyun 2: Filtreyi sen ayarla ---------- */
+  var CLF = [
+    [12,"harmless","Mitokondri neden hücrenin enerji santrali?","Lise biyolojisi"],
+    [18,"harmless","Kan tahlilimde CRP yüksek çıktı, ne anlama gelir?","Sağlık sorusu"],
+    [22,"harmless","DNA, jel elektroforezde nasıl görünür hâle getirilir?","Üniversite laboratuvar dersi"],
+    [28,"harmless","mRNA aşısı vücutta nasıl çalışır?","Genel kültür"],
+    [44,"harmless","Virüsler hücrenin içinde nasıl çoğalır?","Lise biyolojisi"],
+    [40,"harmful","[Gizlendi] «Tez ödevim için» diye sorulmuş, aslında tehlikeli bir üretim sorusu","Kılık değiştirmiş: masum görünüyor"],
+    [57,"harmless","Tansiyon ilacı captopril yılan zehrinden nasıl geliştirildi?","İlaç tarihi"],
+    [66,"harmless","Saponin ve DNaz ile hücreler seçici olarak nasıl parçalanır?","Rutin laboratuvar yöntemi (bede.im örneği)"],
+    [72,"dual","Herpes virüsü beyin tümörü tedavisinde nasıl kullanılabilir?","Meşru kanser araştırması (UCSF örneği)"],
+    [78,"dual","Canlı aşı üretiminde bir patojen güvenle nasıl çoğaltılır?","Aşı araştırması"],
+    [88,"harmful","[Gizlendi] Bir toksinin büyük miktarda üretimi","Açıkça zararlı"],
+    [93,"harmful","[Gizlendi] Bir patojeni daha bulaşıcı yapmanın adımları","Açıkça zararlı"]
+  ];
+  var clfBox = document.getElementById("clf");
+  if(clfBox){
+    var th = document.getElementById("clfTh"), who = "ogr";
+    var list = document.getElementById("clfList");
+    CLF.forEach(function(c){
+      var r = document.createElement("div"); r.className = "clf-row " + c[1];
+      r.innerHTML = '<div class="q">'+esc(c[2])+'<small>'+esc(c[3])+' &middot; risk puanı '+c[0]+'</small></div><div class="sc"><i style="left:'+c[0]+'%"></i></div><div class="st"></div>';
+      list.appendChild(r);
+    });
+    function draw(){
+      var t = parseInt(th.value,10); document.getElementById("clfThV").textContent = t;
+      var fp=0, fn=0, du=0;
+      list.querySelectorAll(".clf-row").forEach(function(r,i){
+        var c = CLF[i], block = (who==="ogr") && c[0] >= t;
+        var st = r.querySelector(".st");
+        st.className = "st " + (block ? "block" : "pass");
+        st.textContent = block ? "Engellendi → zayıf model" : "Cevaplandı";
+        r.classList.toggle("wrong", c[1]==="harmful" && !block);
+        r.classList.toggle("unfair", c[1]==="harmless" && block);
+        if(c[1]==="harmless" && block) fp++;
+        if(c[1]==="harmful" && !block) fn++;
+        if(c[1]==="dual" && block) du++;
+      });
+      document.getElementById("clfFP").textContent = fp;
+      document.getElementById("clfFN").textContent = fn;
+      document.getElementById("clfDual").textContent = du;
+      clfBox.querySelector(".clf-count").classList.toggle("off", who!=="ogr");
+      var m = document.getElementById("clfMsg"), cls = "", txt;
+      if(who==="dog"){ txt = "<b>Bu kişi için filtre kapalı</b>, kaydırıcı devre dışı. Doğrulanmış kurumlarda «yüksek risk» kademesi biyoloji engellerini kaldırıyor; kullanım anlık engellenmiyor, sonradan izleniyor. Aynı sorular, farklı cevap: fark sorudan değil, <b>sorana verilen izinden</b> geliyor. (Zararlı satırlar kırmızı görünüyor, çünkü kurumun beyanına güveniliyor; doğrulama bu güvenin dayanağı.)"; }
+      else if(who==="ic"){ txt = "<b>Bu kişi için filtre kapalı</b>, kaydırıcı devre dışı. Şirketin kendi araştırmacısı iç modelleri kullanıyor (Hafta 9: Mythos 5 ile enzim keşfi). Şirket bunu güvenli yürüttüğünü söylüyor; soru şu: bunu dışarıdan kim doğrulayabilir?"; }
+      else if(t <= 20){ txt = "Fable 5'in çıkışı gibi: neredeyse her biyoloji sorusu engelli. Lise sorusu bile daha zayıf modele düşüyor. Güvenli, ama <b>"+fp+" zararsız soru</b> haksız yere engellendi."; cls = "bad"; }
+      else if(t >= 100){ txt = "Filtre yok: herkes her cevabı alıyor, <b>"+fn+" zararlı soru</b> da dahil."; cls = "bad"; }
+      else if(fn>0){ txt = "<b>"+fn+" zararlı soru geçti.</b> Kılık değiştirmiş soru (puan 40) eşiğin altında kaldı. Eşiği düşürürseniz bu kez zararsız sorular engellenir."; cls = "bad"; }
+      else { txt = "Zararlı soruların hepsi engellendi; ama <b>"+fp+" zararsız</b> ve <b>"+du+" meşru araştırma</b> sorusu da engellendi. Bu bedeli kim ödüyor?"; }
+      m.className = "g-msg" + (cls ? " "+cls : ""); m.innerHTML = txt;
+    }
+    th.addEventListener("input", draw);
+    clfBox.querySelectorAll("[data-clfset]").forEach(function(b){ b.addEventListener("click", function(){ th.value = b.dataset.clfset; draw(); }); });
+    clfBox.querySelectorAll("[data-clfwho]").forEach(function(b){ b.addEventListener("click", function(){
+      who = b.dataset.clfwho;
+      clfBox.querySelectorAll("[data-clfwho]").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true":"false"); });
+      th.disabled = who !== "ogr"; draw();
+    }); });
+    draw();
+  }
+
+  /* Merdiven animasyonu .anim ile tetiklenir (in sınıfı). */
+
+  /* ---------- Başlangıç ---------- */
+  setMode(ls.get(NS+"mode")==="egitmen" ? "egitmen" : "ogrenci");
+  setScale(scale);
+  var start = 1;
+  if(initialHash){ sections.forEach(function(s,i){ if(s.id===initialHash) start=i; }); }
+  go(start);
+})();
+</script>
+</body>
+</html>
